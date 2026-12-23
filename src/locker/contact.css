@@ -1,0 +1,217 @@
+.contact-scene {
+  --denim: url('/phone-schoolbag.svg') center / 100% 100% no-repeat #7497b7;
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  overflow: hidden;
+  background: var(--denim);
+  filter: saturate(.8) brightness(.94);
+  touch-action: pinch-zoom;
+  user-select: none;
+}
+.contact-scene .contact-back {
+  position: fixed;
+  z-index: 10;
+  top: calc(env(safe-area-inset-top, 0px) + 16px);
+  left: calc(env(safe-area-inset-left, 0px) + 20px);
+  width: 88px;
+  height: 38px;
+  justify-content: center;
+  transform: none;
+  background: transparent;
+  border: 0;
+  rotate: -4deg;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  line-height: 1;
+  font-size: 16px;
+  filter: drop-shadow(.5px 1px .6px #17213455) drop-shadow(1px 3px 2px #17213455);
+}
+.contact-back span { display: block; }
+.contact-back .locker-word { font-size: inherit; translate: 0 1px; }
+.contact-phone .contact-key[aria-label="Home"] { border-radius: 50%; }
+.contact-scene .contact-back::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: auto;
+  height: auto;
+  rotate: none;
+  background: url('../diary/grain.svg') center / 115px,
+    url('../diary/leaf.jpg') center / cover, #fff4dd;
+  background-blend-mode: soft-light, multiply;
+  clip-path: polygon(1% 6%, 9% 4%, 13% 6%, 21% 3%, 32% 5%, 42% 2%, 49% 4%,
+    58% 2%, 71% 4%, 76% 2%, 86% 5%, 98% 3%, 97% 19%, 100% 27%, 98% 37%,
+    99% 59%, 97% 67%, 99% 78%, 98% 94%, 88% 96%, 84% 93%, 77% 98%, 70% 95%,
+    62% 99%, 53% 96%, 45% 98%, 39% 95%, 28% 99%, 21% 95%, 17% 97%, 2% 94%,
+    3% 81%, 0 73%, 2% 61%, 1% 46%, 3% 38%, 1% 28%, 2% 17%);
+}
+.contact-scene .contact-back:focus-visible {
+  outline: none;
+  color: #592e28;
+}
+.contact-scene .contact-back:focus-visible::before {
+  background-color: #ffedc9;
+}
+.contact-phone {
+  position: absolute;
+  z-index: 0;
+  top: 50%;
+  left: 50%;
+  /* Cover the viewport until the centred casing reaches an edge. */
+  width: min(max(100vw, 100dvh * 1671 / 941), 180vw, 219dvh);
+  aspect-ratio: 1671 / 941;
+  transform: translate(-50%, -50%);
+  container-type: inline-size;
+  font: 1.25cqw Arial, sans-serif;
+}
+.phone-finish {
+  position:absolute; inset:0; width:100%; height:100%;
+  pointer-events:none;
+  filter: drop-shadow(.09cqw .2cqw .18cqw #101d32bc) drop-shadow(.64cqw 1cqw 1.1cqw #10253e89);
+}
+.phone-prints {
+  filter: saturate(.78) drop-shadow(1px 2px 1px #36213077);
+}
+.contact-icon, .contact-key, .snake-display, .contact-board, .contact-app {
+  position: absolute;
+  border-radius: 12%;
+}
+.contact-icon {
+  text-decoration: none;
+  transition: filter .15s;
+}
+
+.contact-icon:active, .contact-key:active { box-shadow: inset 0 0 2cqw #0005; }
+.contact-phone :focus-visible { outline: 2px solid #ffe778; }
+.snake-display {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 1.1cqw 11.8cqw;
+  border-radius: 1.18cqw;
+  background: #b6bf89;
+  box-shadow: inset .15cqw .18cqw .42cqw #3b422482;
+}
+.snake-display, .contact-board { color: #303b23; }
+.snake-display output { width: 49%; }
+.snake-display svg { display: block; }
+.contact-board {
+  border-radius: .18cqw;
+  box-shadow: 0 0 0 .14cqw #57643e;
+  background:
+    linear-gradient(#48533118 1px, transparent 1px) 0 0 / 100% calc(100% / 15),
+    linear-gradient(90deg,#48533118 1px, transparent 1px) 0 0 / calc(100% / 24) 100%,
+    #bac18c;
+}
+.contact-key:is([aria-label="Start"],[aria-label="Pause"],[aria-label="Restart"]) {
+  border-radius: 1.4cqw;
+  background: #c69ba8;
+  color: #432e39;
+  font: bold 1.18cqw/1 Arial,sans-serif;
+  letter-spacing: .05em;
+  box-shadow: 0 .13cqw .1cqw #33212d, inset 0 .07cqw #fff3df80;
+}
+.contact-key[aria-label="Restart"] { background: #f0dec4; }
+.contact-key:active { transform: translateY(.08cqw); }
+.phone-nav-sticker {
+  position: absolute;
+  border-radius: 50%;
+  filter: saturate(.7) drop-shadow(.04cqw .07cqw .05cqw #18393685);
+}
+.phone-nav-sticker svg { scale: .81; rotate: -6deg; display: block; width: 100%; }
+.phone-nav-sticker:active { scale: .95; }
+@media (max-aspect-ratio: 1/1) and (max-width: 1024px) {
+
+  .contact-phone {
+    /* Fill the height, keeping the 371px-wide display inside narrow viewports. */
+    width: min(100dvh * 1671 / 941, 425vw);
+    --offset: -36.35%;
+    transform: translate(clamp(-64%, calc(var(--offset) + var(--drag)), -36%), -50%);
+    transition: transform .4s cubic-bezier(.2,.75,.25,1);
+  }
+  .contact-phone[data-peek="true"] { --offset: -64%; }
+
+}
+
+.chat-tile {
+  color: #fffaf2;
+  position: absolute;
+  top: 6%;
+  left: 13%;
+  width: 4.6cqw;
+  height: 4.4cqw;
+  padding: .36cqw;
+  background: linear-gradient(145deg,#66c9ad,#137865);
+  border-radius: 1.16cqw;
+  border: .11cqw solid #171725;
+  box-shadow: inset 0 .1cqw .1cqw #fff6, inset -.08cqw -.14cqw .2cqw #10392d44;
+}
+.chat-tile svg { display: block; width: 100%; height: 100%; }
+
+.contact-icon[aria-label="Clock"] svg {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  height: 79%;
+
+}
+.phone-title {
+  position: absolute;
+  rotate: -3deg;
+  pointer-events: none;
+  filter: drop-shadow(.06cqw .14cqw .07cqw #120e224d);
+}
+
+.phone-status {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #fffbf6;
+  font: 600 .96cqw/1 system-ui, sans-serif;
+  filter: drop-shadow(0 .07cqw .1cqw #101629ae);
+}
+.phone-status svg { width: 3.1cqw; }
+.phone-tile {
+  position: absolute;
+  inset: 0;
+  background-image: url('./contact-desk.png');
+  background-size: inherit;
+  background-position: inherit;
+  clip-path: inset(6% 13.5% 26% round 1.05cqw);
+  filter: saturate(.67) sepia(.17) brightness(1.06);
+}
+.phone-tile::after {
+  content: "";
+  position: absolute;
+  inset: 6% 13.5% 26%;
+  border-radius: 1.05cqw;
+  border: .09cqw solid #ffebd699;
+  box-shadow: inset .04cqw .07cqw .1cqw #fffae926, inset -.04cqw -.1cqw .18cqw #1c152e29;
+}
+.contact-icon > :first-child { pointer-events: none; }
+.contact-icon {
+  filter: drop-shadow(.04cqw .08cqw .08cqw #040d1c85);
+}
+.contact-icon:enabled:hover, a.contact-icon:hover, .contact-icon:focus-visible {
+  filter: brightness(1.07) drop-shadow(.06cqw .13cqw .1cqw #040d1c88);
+}
+.phone-label {
+  position: absolute;
+  inset: 77% 0 auto;
+  font: 600 .96cqw/1.3 Arial, sans-serif;
+  text-shadow: 0 .06cqw .13cqw #281530, 0 0 .22cqw #281530;
+  color: #fffaf2;
+  text-align: center;
+  pointer-events: none;
+}
+
+.contact-icon > :first-child:not(.phone-tile) { filter: saturate(.68) sepia(.14); }
+
+@media (max-aspect-ratio:1/1) and (max-width:1024px) {
+  .phone-prints > :is(:nth-child(2),:nth-child(3)) { display:none; }
+}

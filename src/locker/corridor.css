@@ -1,0 +1,94 @@
+.bank {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  width: max(800%, 100vw);
+  display: flex;
+  overflow: visible;
+  background: #074742 url('./steel.jpg') left center / auto 100% repeat-x;
+  transform: translateZ(-1px);
+  box-shadow: 0 2px 3px #2a231c75, 0 10px 19px #392f235e;
+  pointer-events: none;
+}
+.west { right: calc(100% - 1px); flex-direction: row-reverse; }
+.east { left: calc(100% - 1px); }
+.steel {
+  position: relative;
+  flex: none;
+  height: 100%;
+  aspect-ratio: 558 / 1320;
+  background: url('./steel.jpg') center / 100% 100%;
+  box-shadow: inset 2px 0 4px #001e22ca, inset -1px 0 3px #00201dcc;
+  border-inline: 1px solid #002d29;
+}
+.keepsakes {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.keepsakes > g {
+  opacity: .89;
+  filter: drop-shadow(1px 3px 2px #001d1b99);
+}
+.plate {
+  position: absolute;
+  width: 24%;
+  top: 15%;
+  left: 38%;
+  filter: drop-shadow(1px 2px 1px #052426aa);
+}
+.steel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgb(0 27 29 / min(.68, calc(.21 + var(--distance) * .15)));
+  box-shadow: inset 0 -4vh 9vh -5vh #001817aa;
+}
+.east .steel::after {
+  background: rgb(0 23 24 / min(.69, calc(.27 + var(--distance) * .15)));
+}
+.bank::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow: inset -8vw 0 11vw -8vw #001925d9;
+}
+.west::after { transform: scaleX(-1); }
+.scrapbook::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 12vw 0 17vw -12vw #170e1bcc, inset -14vw 0 18vw -12vw #1c0d15d9;
+}
+.locker::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateZ(-1px);
+  background: #003c38;
+  box-shadow: 0 2px 3px #2a231c75, 0 10px 19px #392f235e;
+}
+.east::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  aspect-ratio: 558 / 1320;
+  z-index: 1;
+  box-shadow: 12px 5px 19px #001b2090;
+  background: #001b2066;
+  opacity: 0;
+  transform: scaleX(.1);
+  transform-origin: left;
+  transition: opacity .28s, transform .4s;
+}
+[data-open="true"] .east::before {
+  opacity: 1;
+  transform: scaleX(1);
+  transition-delay: .28s;
+}
+

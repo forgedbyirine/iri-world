@@ -1,0 +1,161 @@
+.gallery { --board-size:min(74vw,126dvh); --fade:650ms ease-in-out }
+.gallery .g-board { width:var(--board-size) }
+.gallery .g-board::before { padding:calc(var(--board-size) * .0211) }
+.g-keepsakes,.g-lights { position:absolute; inset:0; width:100%;height:100%;pointer-events:none;overflow:visible }
+.g-keepsakes { z-index:1 }
+.g-keepsakes>div { position:absolute;filter:drop-shadow(.7px 1px .7px #24120b6b) drop-shadow(2px 4px 2.5px #24120b55) }
+.g-trinket { aspect-ratio:1;background:url('./trinkets.png') no-repeat;background-size:200% 200% }
+.g-trinket.bracelets { width:13%;left:-8.2%;top:7%;rotate:12deg;background-position:100% 0 }
+.g-trinket.keys { width:10.8%;left:-7.9%;top:55%;rotate:11deg;background-position:0 100%;clip-path:inset(2% 12% 0 12%) }
+.g-trinket.enamel { width:5.9%;right:9%;top:-6%;rotate:11deg;background-position:100% 100%;clip-path:inset(3% 0 0 0) }
+.g-trinket.plush { width:10.8%;right:-10%;bottom:-6%;rotate:-7deg;z-index:1 }
+.g-washi {
+  width:6.2%;height:3.3%;opacity:.9;
+  clip-path:polygon(2% 0,100% 0,96% 24%,100% 42%,97% 69%,100% 100%,0 100%,4% 77%,0 59%,4% 31%);
+  background-blend-mode:multiply;
+}
+.g-washi.gingham {
+  left:11%;top:-3%;rotate:-11deg;background:
+    repeating-linear-gradient(90deg,#b041455e 0 .48cqw,transparent .48cqw .96cqw),
+    repeating-linear-gradient(#b041455e 0 .48cqw,transparent .48cqw .96cqw),url('../diary/leaf.jpg') center/cover;
+}
+.g-washi.dots {
+  right:-4.2%;top:52%;rotate:35deg;background:
+    radial-gradient(#ffe3b7 23%,transparent 25%) 0 0/.9cqw .9cqw,url('../diary/grain.svg'),#6c9c97;
+}
+.g-washi.stripes {
+  left:66%;bottom:-6%;rotate:-6deg;z-index:1;height:2.1%;background:
+    repeating-linear-gradient(120deg,#e4aa5b 0 .48cqw,#ffdfad .48cqw .96cqw),url('../diary/grain.svg');
+}
+.g-scrap { background-image:url('../locker/keepsakes.png');background-repeat:no-repeat }
+.g-scrap.after-class { width:9.7%;aspect-ratio:1.26;top:-6.1%;left:32%;rotate:7deg;background-size:300% auto;background-position:51% 7% }
+.g-scrap.practice { width:7.1%;aspect-ratio:1;top:33%;left:-7%;rotate:-13deg;background-size:344% auto;background-position:2% 97% }
+.g-scrap.varsity { width:4.1%;aspect-ratio:1;bottom:21%;left:-3.4%;rotate:-17deg;background-size:321% auto;background-position:47% 51% }
+.g-frame-sticker { width:3.9%;aspect-ratio:1 }
+.g-frame-sticker.lucky { left:2.5%;top:-4.8%;rotate:-13deg }
+.g-frame-sticker.love { left:49%;top:-5.2%;rotate:12deg }
+.g-frame-sticker.lilac { width:3.2%;left:43%;bottom:-7.2%;rotate:-18deg;z-index:1 }
+.g-frame-sticker.lilac svg { filter:hue-rotate(280deg) }
+.g-frame-sticker.teal { right:-3.4%;top:1.4%;rotate:17deg }
+.g-frame-sticker.teal svg { filter:hue-rotate(131deg) }
+.g-postcards { right:-9%;top:23%;width:10%;aspect-ratio:.82;rotate:11deg }
+.g-postcards>* { position:absolute;display:block }
+.g-postcards i {
+  inset:5% 15% 41% -2%;rotate:-29deg;background:repeating-linear-gradient(#8e504f55 0 1px,transparent 1px 18%),
+  url('../diary/leaf.jpg') center/cover;border:.55cqw solid #dfcaa2;box-shadow:0 1px 2px #311a12;
+}
+.g-postcards i::after { content:'✿';position:absolute;right:1%;top:-5%;font:1.5cqw serif;color:#623f30;background:#ca8773;border:2px dotted #f0d2a9 }
+.g-postcards b { inset:8% 7% 0 8%;background:url('../locker/keepsakes.png') 99% 2%/350% auto no-repeat }
+.g-postcards em { width:97%;height:34%;right:17%;bottom:-13%;rotate:-23deg;background:url('../locker/keepsakes.png') 99% 53%/279% auto no-repeat }
+.g-ribbon { right:-3.9%;top:15%;width:5.8%;height:9%;rotate:13deg }
+.g-ribbon.mint { left:65%;top:-4%;rotate:-12deg;width:4.6%;height:6.5%;filter:hue-rotate(161deg) drop-shadow(1px 3px 2px #31180a70) }
+.g-ribbon.violet { left:-3.6%;top:5.5%;rotate:9deg;width:5%;height:7%;filter:hue-rotate(290deg) drop-shadow(1px 3px 2px #31180a70) }
+.g-ribbon::before,.g-ribbon::after,.g-ribbon i,.g-ribbon b {
+  content:'';position:absolute;width:45%;height:32%;border-radius:40% 60% 10% 50%;rotate:20deg;
+  background:linear-gradient(20deg,#7a2835,#cb6462 38%,#a94751 60%,#6e2535),url('../diary/grain.svg');background-blend-mode:soft-light;
+  box-shadow:inset 0 1px 2px #ffe3b861;
+}
+.g-ribbon::after { left:40%;scale:-1 1;rotate:-25deg }
+.g-ribbon i,.g-ribbon b { width:19%;height:77%;border-radius:0;top:12%;left:23%;clip-path:polygon(0 0,100% 0,100% 100%,50% 86%,0 100%) }
+.g-ribbon b { left:49%;rotate:-20deg;background:linear-gradient(90deg,#80622f,#e3b64f,#b17427) }
+.g-ribbon em { position:absolute;left:35%;top:6%;width:20%;height:26%;background:#913043;border-radius:35%;z-index:1 }
+.g-charm { top:60%;right:-6.4%;width:5%;height:17%;rotate:-4deg }
+.g-charm::before { content:'';position:absolute;left:46%;top:0;height:65%;width:2px;background:repeating-linear-gradient(#795431 0 2px,#e4bc7a 2px 5px);rotate:-12deg;transform-origin:bottom }
+.g-charm i { position:absolute;bottom:0;inset-inline:0;aspect-ratio:1;background:url('../locker/keepsakes.png') 4% 52%/386% auto no-repeat }
+.g-butterfly { width:5%;aspect-ratio:1.17;right:-5%;bottom:16%;rotate:15deg;background:url('../locker/keepsakes.png') 46.5% 94%/325% auto no-repeat }
+.g-bear { left:-10.6%;bottom:-6.3%;width:14%;rotate:4deg;z-index:1 }
+.g-bear img { display:block;width:100% }
+.g-bear i { position:absolute;left:1%;bottom:-2%;width:29%;aspect-ratio:1;background:url('../locker/toys.png') 82.5% 50%/296% auto no-repeat;filter:drop-shadow(1px 2px 1px #27160e77) }
+.g-lights { z-index:4 }
+.g-lit { opacity:0;transition:opacity var(--fade) }
+.g-switch {
+  position:absolute;left:max(25px,calc((100% - var(--board-size)) * .16));top:51%;transform:translate(-50%,-50%);
+  width:clamp(42px,4vw,65px);aspect-ratio:.72;z-index:1;
+  background:linear-gradient(130deg,#f2ead5,#e2d6ba),url('../diary/grain.svg');background-blend-mode:multiply;
+  border-radius:6% / 4%;
+  box-shadow:inset 1px 1px 1px #fff9e680,inset -1px -1px 1px #8c795955,
+    .5px 1px 0 #a6997c,1px 2px 2px #18221c59,2px 3px 4px #18221c26;
+  display:grid;place-items:center;transition:filter var(--fade)
+}
+.g-switch::before,.g-switch::after {
+  content:'';position:absolute;top:9%;width:9%;aspect-ratio:1;border-radius:50%;
+  background:linear-gradient(35deg,transparent 40%,#49463e 43% 55%,transparent 59%),
+    radial-gradient(circle at 35% 30%,#dddaca,#969181 60%,#686455);
+  box-shadow:0 .5px .5px #fff9,-.4px -.4px .6px #675f50;
+}
+.g-switch::after { top:auto;bottom:9%;rotate:73deg }
+.g-switch i {
+  width:51%;height:53%;border-radius:2px;background:#645d4d;perspective:105px;
+  box-shadow:0 1px 1px #fff9e2,0 -1px 1px #84785e80;
+}
+.g-switch i::after {
+  content:'';display:block;margin:1px;width:calc(100% - 2px);height:calc(100% - 2px);border-radius:1.5px;
+  background:linear-gradient(#d2c8af,#e9e0ca 45%,#f1e9d5);
+  transform:rotateX(-13deg);box-shadow:inset 0 2px 2px #6c614533,0 1.5px 0 #a59980;
+  transition:transform 130ms ease-in,box-shadow 130ms;
+}
+.g-night .g-switch i::after {
+  transform:rotateX(13deg);background:linear-gradient(#eee6d2,#ded5be 58%,#c9bea6);
+  box-shadow:inset 0 -2px 2px #6c614533,0 -1.5px 0 #b3a991;
+}
+.g-wall::before { content:'';position:absolute;inset:0;pointer-events:none;background:#072738;mix-blend-mode:multiply;opacity:0;transition:opacity var(--fade) }
+.g-wall::after,.g-board::before,.g-keepsakes,.g-ledge,.g-piece { transition:opacity var(--fade),filter var(--fade) }
+.g-board::after { transition:background-color var(--fade) }
+.g-night .g-wall::after { opacity:0 }
+.g-night .g-wall::before { opacity:.77 }
+.g-night .g-board::after { background-color:#435f88 }
+.g-piece.photo .g-paper::after {
+  content:'';position:absolute;inset:0;pointer-events:none;opacity:0;
+  background:linear-gradient(calc(180deg - var(--paper-angle)),#ffd79647,transparent 25%,#19355825 87%);
+  box-shadow:inset 0 2px 2px #ffe4ab77;
+  transition:opacity var(--fade);
+}
+.g-night .g-piece.photo .g-paper::after { opacity:1 }
+.g-night .g-board::before,.g-night .g-ledge { filter:brightness(.67) saturate(.76) }
+.g-night .g-piece { filter:brightness(.81) saturate(.89) }
+.g-night .g-keepsakes,.g-night .g-switch { filter:brightness(.76) saturate(.84) }
+.g-night .g-lit { opacity:1 }
+@keyframes gallery-blink {
+  0%,10%,90%,100% { opacity:0 }
+  16%,84% { opacity:1 }
+}
+/* Each colour step coincides with the dark portion of the blink. */
+@keyframes gallery-colour {
+  0%  { --halo:url(#g-lamp-1); --core:#ffd3dc }
+  20% { --halo:url(#g-lamp-0); --core:#fff2bd }
+  40% { --halo:url(#g-lamp-2); --core:#cbffe1 }
+  60% { --halo:url(#g-lamp-4); --core:#d1efff }
+  80%,100% { --halo:url(#g-lamp-3); --core:#ebdcff }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .g-night .g-twinkle {
+    animation:gallery-blink var(--period) ease-in-out var(--phase) infinite,
+      gallery-colour calc(5 * var(--period)) step-end var(--phase) infinite;
+  }
+}
+@media (max-aspect-ratio:1/1) {
+  /* Leave the locker mounted, but skip painting it behind the opaque gallery. */
+  .scrapbook:has(> .gallery) > :is(.floor, .desk) { visibility:hidden }
+  .gallery { --board-size:126dvh; --board-size:126svh }
+  .g-scroll { will-change:scroll-position;touch-action:pan-x pinch-zoom }
+  .gallery .g-wall {
+    width:calc(var(--board-size) + max(37dvh,180px));
+    width:calc(var(--board-size) + max(37svh,180px));
+    contain:paint;
+  }
+  .g-keepsakes>div { filter:drop-shadow(1.5px 3px 1.8px #24120b80) }
+  .g-spare,.g-preview { filter:drop-shadow(1.5px 3px 1.7px #25190785) }
+  /* Shade the frame without filtering the entire scrolling board and bulbs. */
+  .gallery .g-board {
+    filter:none;
+    box-shadow:inset 6px 8px 10px -4px #361a0e99,inset 0 0 0 1px #401e1366,
+      4px 7px 6px 2.66dvh #101d1855;
+  }
+  /* Keep bulb repaints separate from the cork, frame and photos. */
+  .g-night .g-lights { transform:translateZ(0) }
+  .g-night .g-scroll[data-scrolling] .g-twinkle { animation-play-state:paused }
+}
+@media (prefers-reduced-motion:reduce) {
+  .gallery { --fade:0s }
+  .g-switch i::after { transition:none }
+}

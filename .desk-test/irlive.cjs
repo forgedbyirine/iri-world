@@ -1,0 +1,23 @@
+const {chromium}=require('playwright-core')
+;(async()=>{
+const b=await chromium.launch({channel:'chrome'})
+try{
+const p=await b.newPage({viewport:{width:1672,height:941},reducedMotion:'reduce'})
+p.setDefaultTimeout(8000)
+p.on('pageerror',e=>console.log(e.message))
+p.on('requestfailed',r=>{if(r.url().includes('mp3-preview'))console.log(r.failure())})
+await p.goto('http://localhost:5173/music',{waitUntil:'domcontentloaded'})
+await p.waitForSelector('.ir-tracks')
+await p.waitForTimeout(2500)
+console.log(await p.evaluate(()=>['.ir-content','.ir-library','.ir-tracks','.ir-community','.ir-mix','.ir-track'].map(sel=>{const t=document.querySelector(sel),r=t.getBoundingClientRect();return [sel,r.x,r.width,t.scrollWidth]})))
+const audio=()=>p.locator('.irifi audio').evaluate(a=>[a.duration,a.currentTime,a.paused,a.error?.message,a.currentSrc])
+console.log(await audio())
+await p.locator('.ir-mix button').first().click()
+await p.waitForTimeout(2800)
+console.log(await audio(),await p.locator('.ir-bars').count())
+await p.screenshot({path:'.desk-test/ir-live.png'})
+await p.getByRole('button',{name:'Next',exact:true}).click()
+await p.waitForTimeout(1800)
+console.log(await audio())
+}finally{await b.close()}
+})()

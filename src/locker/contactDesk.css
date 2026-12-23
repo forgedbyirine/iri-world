@@ -1,0 +1,43 @@
+.desk-play {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.wire-plug,.wire-hit {pointer-events:auto;cursor:grab;touch-action:none}
+.desk-wire:active {cursor:grabbing}
+.desk-wire {
+  position:absolute;
+  width:calc(1.22 * min(24vw, 48vw - 49dvh, 51dvh));
+  right:-4.8%;
+  top:50%;
+  translate:0 -50%;
+  overflow:visible;
+  touch-action:none;
+  filter:drop-shadow(1px 2px 1px #152943a6) drop-shadow(3px 5px 4px #14263966);
+}
+.bag-pins svg {
+  position:absolute;
+  overflow:visible;
+  filter:drop-shadow(.6px 1px .6px #221922bb) drop-shadow(1px 3px 2px #19212e80);
+}
+.enamel-cat {width:min(6.6vw,11.6dvh);left:3.5%;top:70%;rotate:-13deg}
+.enamel-star {width:min(5.5vw,9.75dvh);left:11%;top:82%;rotate:13deg}
+@media (max-aspect-ratio: 3/2), (max-width: 767px) {
+  .enamel-cat {width:min(9.5dvh,20vw);left:0%;top:91.3%}
+  .enamel-star {width:min(8dvh,16vw);left:19%;top:94%}
+  .earphone-space {
+    position:absolute;
+    inset:90.7% 0 0;
+    overflow:hidden;
+  }
+  .desk-wire {
+    --cord-width:min(36dvh,78vw);
+    width:var(--cord-width);
+    top:calc(100% + var(--cord-width) * .205);
+    right:auto;
+    left:64%;
+    translate:-50% -50%;
+    rotate:90deg;
+  }
+}

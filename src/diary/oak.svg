@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1100">
+  <filter id="timber" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".003 .092" numOctaves="4" seed="12" result="rings"/>
+    <feTurbulence type="fractalNoise" baseFrequency=".004 .011" numOctaves="3" seed="4"/>
+    <feDisplacementMap in="rings" scale="42" xChannelSelector="R" yChannelSelector="G"/>
+    <feColorMatrix values=".82 0 0 0 .25 .73 0 0 0 .085 .55 0 0 0 .01 0 0 0 0 1"/>
+  </filter>
+  <rect width="100%" height="100%" filter="url(#timber)"/>
+</svg>

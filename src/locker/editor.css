@@ -1,0 +1,195 @@
+﻿.locker-box-layer .decoration-lock {
+  position: absolute;
+  z-index: 7;
+  left: 19%;
+  top: 80%;
+  transform: translate(-50%, -50%) rotate(-4deg);
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  appearance: none;
+  padding: 0;
+  color: #76573f;
+  mix-blend-mode: multiply;
+  opacity: .72;
+  -webkit-tap-highlight-color: transparent;
+  pointer-events: auto;
+  cursor: pointer;
+}
+.locker-box-layer .decoration-lock,
+.locker-box-layer .decoration-lock svg {
+  background: none;
+  border: 0;
+  outline: none;
+  box-shadow: none;
+  filter: none;
+}
+.locker-box-layer .decoration-lock svg {
+  width: 14px;
+  height: 14px;
+  stroke-width: 1.5;
+}
+.locker-box-layer .decoration-lock:focus-visible { opacity: 1; }
+.door-decoration[inert], .box-decoration[inert] { pointer-events: none; cursor: default; }
+.locker-editor {
+  color: #503423;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  font: 14px/1.2 "Locker Kalam", cursive;
+  max-width: 96vw;
+  min-width: 0;
+}
+.locker-editor::backdrop { background: #23181066; }
+dialog.locker-editor { width: 210px; }
+dialog.locker-editor, fieldset.locker-editor {
+  background: linear-gradient(112deg,#ffe49e42,transparent 44%,#bb78452b),
+    url('../diary/grain.svg'),url('../diary/leaf.jpg') center/cover,#fff0c6;
+  background-blend-mode: multiply,multiply,multiply,normal;
+  box-shadow: 1px 2px 3px #250e0759;
+}
+.locker-editor form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  padding: 14px 16px 9px;
+  text-align: center;
+  font-size: 16px;
+}
+.locker-editor form > :not(button) { grid-column: 1 / -1; }
+.locker-editor form input {
+  min-width: 0;
+  padding: 2px 3px;
+  text-align: center;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  border: 0;
+  border-bottom: 1px solid #50342366;
+  border-radius: 0 0 48% 28% / 0 0 3px 2px;
+}
+.locker-editor form input:focus { border-bottom-color: #503423; box-shadow: 0 1px 0 #50342330; }
+.locker-editor button {
+  cursor: pointer;
+  background: transparent;
+  color: inherit;
+  font: 14px/1.2 "Locker Kalam", cursive;
+  border: 0;
+  padding: 4px 8px;
+}
+.locker-editor button:hover { text-decoration: underline; }
+fieldset.locker-editor label, fieldset.locker-editor [role=alert] { padding: 3px 5px; }
+fieldset.locker-editor {
+  position: fixed;
+  z-index: 100;
+  top: max(8px, env(safe-area-inset-top));
+  margin: 0;
+}
+.locker-editor div, .locker-editor label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+fieldset.locker-editor {
+  --edge: max(2vw, env(safe-area-inset-left), env(safe-area-inset-right));
+  left: var(--edge);
+  width: min(345px, 100vw - 2 * var(--edge));
+  max-height: min(380px, 100dvh - max(8px, env(safe-area-inset-top)) - max(8px, env(safe-area-inset-bottom)));
+  overflow: auto;
+  overscroll-behavior: contain;
+  text-align: center;
+  padding: 4px 6px;
+  border-radius: 3px 6px 4px 3px;
+  font-size: 14px;
+}
+fieldset.locker-editor, .locker-writing textarea { scrollbar-width: none; }
+fieldset.locker-editor::-webkit-scrollbar,
+.locker-writing textarea::-webkit-scrollbar { display: none; }
+fieldset.locker-editor[data-arranging=true] { visibility: hidden; }
+.locker-editor header { display: flex; flex-wrap: wrap; justify-content: space-evenly; }
+.locker-editor header:has(+ div) {
+  border-bottom: 1px dashed #50342366;
+  margin-bottom: 5px;
+}
+fieldset.locker-editor button { padding: 6px 5px; }
+fieldset.locker-editor div + div { margin-top: 1px; }
+.locker-editor .locker-writing { row-gap: 2px; }
+.locker-editor .locker-transforms { flex-wrap: nowrap; }
+.locker-editor .locker-transforms label {
+  flex: 1;
+  min-width: 0;
+  flex-flow: row nowrap;
+  padding: 0 4px;
+}
+.locker-editor .locker-transforms input[type=range] {
+  min-width: 0;
+  width: 100%;
+  height: 34px;
+  margin: 0;
+}
+.locker-transforms svg { flex: none; }
+.locker-editor .locker-item-actions {
+  display: inline-flex;
+  vertical-align: middle;
+  margin-right: 5px;
+}
+.locker-editor .locker-item-actions button, .locker-editor .locker-save-item {
+  display: inline-grid;
+  vertical-align: middle;
+  place-items: center;
+  min-width: 38px;
+  min-height: 36px;
+}
+.locker-save-item:hover { color: #875249; }
+.locker-editor header button:disabled { opacity: .45; cursor: default; }
+.locker-editor header button { white-space: nowrap; }
+.locker-editor header button[aria-expanded=true] { text-decoration: underline; }
+.locker-editor .locker-supplies img { display: block; width: 34px; height: 34px; object-fit: contain; }
+.locker-editor .locker-writing textarea {
+  font: 16px/1.15 "Locker Kalam", cursive;
+  color: inherit;
+  border: 0;
+  background: url('../diary/grain.svg'), #fff0c6;
+  padding: 4px;
+  min-width: 0;
+}
+.locker-writing textarea { width: 100%; resize: none; }
+.locker-editor .locker-swatches {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+.locker-swatches::before { content: attr(aria-label); margin-right: 5px; }
+.locker-editor .locker-swatches button { width: 24px; height: 24px; padding: 3px; border-radius: 50%; }
+.locker-swatches button::before {
+  content: '';
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--sample) url('../diary/grain.svg');
+  box-shadow: inset 0 0 0 1px #50342338;
+}
+.locker-editor input[type=color] { width: 30px; height: 28px; padding: 2px; border: 0; background: #fff0c6; }
+.locker-paper { display: block; position: relative; text-align: center; filter: drop-shadow(1px 2px 1px #25140855); }
+.locker-editor button[aria-pressed=true] { outline: 1px dashed #503423; }
+@media (max-aspect-ratio: 1/1), (max-width: 650px) {
+  fieldset.locker-editor { max-height: min(270px, 65dvh); font-size: 13px; }
+  fieldset.locker-editor div { row-gap: 2px; }
+  fieldset.locker-editor input[type=range] { margin-block: 0; }
+  fieldset.locker-editor header button { padding: 8px 3px; }
+  fieldset.locker-editor[data-low=true] {
+    top: auto;
+    bottom: max(24dvh, env(safe-area-inset-bottom));
+    max-height: 44dvh;
+  }
+}
+.locker-editor input[type=range] { width: 78px; padding: 0; accent-color: #875249; }
+@media (max-width: 850px) {
+  fieldset.locker-editor button { font-size: inherit; }
+  .locker-editor label { flex-direction: column; gap: 0; }
+  .locker-editor input[type=range] { width: 16vw; }
+}

@@ -1,0 +1,45 @@
+/* Registration follows the original 1200 × 672 scene. */
+.cw-finish {
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  mix-blend-mode:soft-light;
+}
+.cw-finish>svg {
+  position:absolute;
+  inset:0;
+  height:calc(100% * 557 / 672);
+}
+.cw-ceiling-finish {clip-path:inset(0 0 calc(100% * 497 / 557));opacity:calc(2 / 15)}
+.cw-wall-finish {clip-path:inset(calc(100% * 60 / 557) 0 0);opacity:calc(1 / 6)}
+.cw-finish::after {
+  content:"";
+  position:absolute;
+  left:0;
+  right:0;
+  top:calc(100% * 574 / 672);
+  bottom:0;
+  background:url('../diary/oak.svg') center / 800px 360px;
+  filter:grayscale(1) brightness(1.06);
+  opacity:.34;
+}
+.cw-room .cw-patch {opacity:.87}
+.cw-room .cw-back {font:700 18px/1.2 "Journal punctuation",Gaegu,"Segoe Print",cursive}
+
+.cw-room .cw-frame {
+  background-image:url('../diary/oak.svg');
+  background-size:420px 260px;
+  background-blend-mode:soft-light;
+  box-shadow:inset 1px 1px 1px #ffffff47,inset -1px -1px 1px #270b1466,
+    0 2px 2px #20343545, .25vw 1dvh .85dvh #20343559;
+}
+.cw-room .cw-frame::before {
+  box-shadow:0 0 0 1px #451c14aa,inset 1px 2px 3px #71351545,0 0 0 3px #ffffff17;
+}
+.cw-furniture>g:first-child {
+  opacity:.34;
+  filter:blur(1.4px) drop-shadow(0 2px 3px #4c261d80);
+}
+.cw-furniture>.cw-sculptures,.cw-furniture>path[fill]:not([fill="none"]) {
+  filter:url(#cw-relief);
+}

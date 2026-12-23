@@ -1,0 +1,144 @@
+.desk-details {
+  position: absolute;
+  inset: calc(50% - 50dvh) calc(50% - 50vw);
+  pointer-events: none;
+}
+.desk-details > * { position: absolute; }
+.desk-loose {
+  width: min(4.6vw, 7dvh);
+  aspect-ratio: 1.2;
+  rotate: var(--tilt);
+  filter: drop-shadow(0 1px .6px #452e1759) drop-shadow(2px 4px 3px #694a332e);
+  pointer-events: auto;
+}
+.desk-loose span {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  font: min(1.6vw, 2.65dvh)/1 var(--hand);
+  color: #71503e;
+  background: var(--grain), linear-gradient(#98733516 20%, transparent 24%, #fff5), var(--paper);
+  box-shadow: inset 0 1px #ffffffe0, inset -2px -2px 5px #76511c14;
+}
+.desk-loose.lemon { --paper: #d7bd84; --tilt: 17deg; top: 2.2%; right: 58.5%; }
+.desk-loose.rose { --paper: #d6a58c; --tilt: -13deg; left: 12%; bottom: 2.3%; }
+.desk-loose.torn { --tilt: 8deg; right: 20%; bottom: 1.5%; aspect-ratio: 1.65; }
+.desk-loose.lined { --tilt: -9deg; left: 23%; top: 3.6%; aspect-ratio: 2; }
+.desk-loose:is(.torn, .lined) span {
+  background: var(--grain), #d8bd94;
+  clip-path: polygon(0 3%, 100% 0, 98% 75%, 94% 77%, 92% 73%, 89% 82%, 84% 80%, 77% 89%, 75% 86%, 72% 92%, 64% 89%, 59% 94%, 53% 88%, 49% 93%, 42% 82%, 39% 86%, 32% 84%, 26% 95%, 22% 91%, 17% 99%, 14% 96%, 8% 98%, 6% 90%, 2% 93%);
+}
+.desk-loose.lined span {
+  background: var(--grain), linear-gradient(90deg, transparent 16%, #cc686e70 17%, transparent 18%),
+    repeating-linear-gradient(#ddc9a7 0 18%, #978e78 19% 20%);
+}
+@media (max-aspect-ratio: 1/1), (max-width: 760px) {
+  .desk-details {
+    inset: 0 auto 0 -1%;
+    width: 200%;
+    overflow: visible;
+  }
+  .desk-loose {
+    width: 8cqw;
+  }
+  .desk-loose span { font-size: 4cqw; }
+  .desk-loose.lined { top: -1.5%; left: 35%; }
+  .desk-loose.lemon { top: -1.5%; right: 15%; }
+  .desk-loose.rose { bottom: -1%; left: 8%; }
+  .desk-loose.torn { bottom: -1%; right: 30%; }
+}
+
+.desk-art {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+/* Trim shadow remnants from the empty cutouts without clipping the loose pieces. */
+.desk-art::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url('./desk-assets/surface.png') center / 100% 100%;
+  clip-path: polygon(0 0, 51% 0, 51% 11%, 80% 11%, 80% 0, 87% 0, 87% 17%, 100% 17%,
+    100% 100%, 86% 100%, 86% 96%, 82% 96%, 82% 92%, 74% 92%, 74% 100%,
+    60% 100%, 60% 98%, 46% 98%, 46% 93%, 30% 93%, 30% 97%, 22% 97%,
+    22% 94%, 14% 94%, 14% 100%, 0 100%);
+}
+
+.desk-piece {
+  left: var(--x);
+  top: var(--y);
+  width: var(--w);
+  height: var(--h);
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  filter: drop-shadow(1px 3px 2px #341e104d);
+  z-index: 1;
+  position: absolute;
+  pointer-events: auto;
+}
+
+:is(.pencil-case, .sticker-box, .desk-loose) { z-index: 2; }
+.pen-pot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: inherit;
+  clip-path: polygon(0 36%, 6% 50%, 15% 60%, 27% 68%, 40% 72%, 53% 73%, 66% 71%, 79% 65%, 90% 56%, 100% 36%, 100% 100%, 0 100%);
+}
+.loose-pen {
+  position: absolute;
+  top: -38%;
+  width: 16%;
+  height: 122%;
+  clip-path: inset(0 0 10%);
+}
+
+.desk-piece.star {
+  mask-image: radial-gradient(ellipse 56% 54% at 49% 44%, black 77%, transparent 100%);
+}
+.desk-piece:is(.top-clip, .bottom-clip, .pink-sweet, .mint-sweet, .pen, .tape-strip) {
+  mask-image: linear-gradient(transparent, black 6%, black 91%, transparent),
+    linear-gradient(to right, transparent, black 3px, black calc(100% - 3px), transparent);
+  mask-composite: intersect;
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .diary-scene :is(.diary-book, .desk-piece, .desk-loose, .pencil-case, .sticker-box, .pencil-item, .ink-pen, .rubber, .loose-pen) {
+    --slide-x: 0px;
+    --slide-y: 0px;
+    translate: var(--slide-x) var(--slide-y);
+  }
+  .desk-piece:is(.blue-tape, .cream-tape, .pen), .loose-pen { --travel: 1.5; }
+  .desk-piece:is(.coffee, .tablet, .pen-pot), .pencil-case, .sticker-box { --travel: .45; }
+  .diary-book { --travel: .22; }
+  .pencil-item, .ink-pen, .rubber { --travel: .85; }
+}
+@media (max-aspect-ratio: 1/1), (max-width: 760px) {
+  .diary-world {
+    z-index: 2;
+    pointer-events: none;
+  }
+  .diary-canvas { pointer-events: auto; }
+  /* The narrow layout turns the pencil tray sideways. */
+  .diary-scene .pencil-case-inner > :is(.pencil-item, .ink-pen, .rubber) {
+    translate: calc(-1 * var(--slide-y, 0px)) var(--slide-x, 0px);
+  }
+  .desk-art {
+    width: max(100%, 159.88dvh);
+    height: max(100%, 62.55vw);
+    left: min(0px, calc(32% - 51.16dvh));
+    top: min(0px, calc(50% - 31.275vw));
+  }
+}
+
+/* Keep both rolls within reach above the book on portrait screens. */
+@media (max-aspect-ratio: 3/4) {
+  .desk-art :is(.blue-tape, .cream-tape) {
+    left: calc(51.16dvh + 16vw);
+    top: -1.2dvh;
+    width: min(13vw, 6dvh);
+    height: min(13vw, 6dvh);
+  }
+  .desk-art .cream-tape { left: calc(51.16dvh + 29vw); }
+}

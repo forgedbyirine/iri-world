@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+ <defs>
+  <linearGradient id="cloth" x2=".7" y2="1">
+   <stop stop-color="#425e80"/><stop offset=".16" stop-color="#7497bc"/><stop offset=".43" stop-color="#91b1ce"/><stop offset=".84" stop-color="#668bad"/><stop offset="1" stop-color="#45688b"/>
+  </linearGradient>
+  <linearGradient id="hem" x2="0" y2="1">
+   <stop stop-color="#bcd2dc"/><stop offset=".12" stop-color="#779ec1"/><stop offset=".74" stop-color="#50799f"/><stop offset=".94" stop-color="#8faec8"/><stop offset="1" stop-color="#3d5978"/>
+  </linearGradient>
+  <linearGradient id="metal" x2="1" y2=".35">
+   <stop stop-color="#475061"/><stop offset=".13" stop-color="#eee8da"/><stop offset=".34" stop-color="#a49f99"/><stop offset=".67" stop-color="#dcd8ce"/><stop offset=".92" stop-color="#868488"/><stop offset="1" stop-color="#484851"/>
+  </linearGradient>
+  <pattern id="twill" width="5" height="6" patternUnits="userSpaceOnUse">
+   <path d="M-2 3L1 -1M0 7L6 -1M4 8L7 4" stroke="#183959" stroke-width="1.5" opacity=".35"/>
+   <path d="M-1 4L3 -1M1 8L7 0" stroke="#fff7dd" stroke-width="1" opacity=".57"/>
+   <path d="M0 1H2M3 4H5" stroke="#fff" opacity=".4"/>
+  </pattern>
+  <filter id="wash" color-interpolation-filters="sRGB">
+   <feTurbulence baseFrequency=".012 .017" numOctaves="5" seed="17" type="fractalNoise"/>
+   <feColorMatrix values="0 0 0 0 .94  0 0 0 0 .95  0 0 0 0 .91  1.2 0 0 0 -.43"/>
+  </filter>
+  <filter id="lint" color-interpolation-filters="sRGB">
+   <feTurbulence type="fractalNoise" baseFrequency=".49 .27" numOctaves="3"/>
+   <feColorMatrix type="saturate" values="0"/>
+  </filter>
+  <filter id="shade" x="-50%" y="-50%" width="200%" height="200%">
+   <feDropShadow dx="2" dy="5" stdDeviation="4" flood-color="#081e37" flood-opacity=".66"/>
+  </filter>
+  <filter id="soft" x="-50%" y="-100%" width="200%" height="300%"><feGaussianBlur stdDeviation="14"/></filter>
+  <path id="zip" d="M-60 127 Q315 28 824 45 T1660 -24"/>
+  <path id="side" d="M1490 -60 Q1458 193 1517 353 T1551 654 Q1547 798 1480 970"/>
+  <path id="pocket" d="M-58 0H285L280 301Q278 326 251 338L103 398L-65 340Z"/>
+  <g id="petal">
+   <path d="M0 -4C-15 -11 -12 -35 -2 -36Q14 -38 6 -12Z" fill="#fff2ce" stroke="#cfc1a6" stroke-width="2"/>
+   <path d="M0 -10L-3 -31M2 -12L3 -28M-4 -14L-7 -26" stroke="white" stroke-width="1.7"/>
+  </g>
+  <g id="star" stroke="#f4ce79" stroke-width="2" fill="#ffe1a0"><path d="M0 -16Q2 -2 12 0Q2 1 0 16Q-2 2 -12 0Q-2 -2 0 -16Z"/></g>
+ </defs>
+ <rect width="100%" height="100%" fill="url(#cloth)"/>
+ <svg width="100%" height="100%" viewBox="0 0 1600 900" preserveAspectRatio="none">
+  <g filter="url(#soft)" fill="#173858" opacity=".45">
+   <path d="M-50 170Q126 223 413 173Q209 244 -50 213ZM-20 826Q295 799 462 662Q309 809 -20 870Z"/>
+   <path d="M1585 309Q1510 457 1240 487Q1477 447 1570 245ZM1590 667Q1438 630 1307 715Q1457 608 1590 627Z"/>
+  </g>
+  <g fill="#c6d7e0" opacity=".4" filter="url(#soft)">
+   <path d="M-50 194Q138 275 325 210Q213 293 -50 269ZM1123 832Q1344 695 1590 699Q1310 741 1123 832ZM1252 195Q1410 174 1496 62Q1431 203 1252 195Z"/>
+  </g>
+  <g fill="none">
+   <use href="#side" stroke="#203f60" stroke-width="66" opacity=".58" filter="url(#soft)"/>
+   <use href="#side" stroke="#294968" stroke-width="40"/>
+   <use href="#side" stroke="#7498b9" stroke-width="34"/>
+   <use href="#side" x="-12" stroke="#c4d3db" stroke-width="4"/>
+   <use href="#side" x="7" stroke="#efd1a3" stroke-dasharray="8 5" stroke-width="2.4"/>
+  </g>
+ </svg>
+ <svg width="100%" height="100%" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMin slice">
+  <g fill="none">
+   <use href="#zip" stroke="#152d46" stroke-width="103" opacity=".55" filter="url(#soft)"/>
+   <use href="#zip" stroke="#9cbbd5" stroke-width="86"/>
+   <use href="#zip" stroke="#587da3" stroke-width="79"/>
+   <use href="#zip" stroke="#efd5a3" stroke-dasharray="9 5" stroke-width="65"/>
+   <use href="#zip" stroke="#6688a9" stroke-width="60"/>
+   <use href="#zip" stroke="#243e5a" stroke-width="43"/>
+   <use href="#zip" stroke="#162a40" stroke-width="24"/>
+   <use href="#zip" stroke="#9097a1" stroke-width="17" stroke-dasharray="5 3"/>
+   <use href="#zip" stroke="#c6c6c1" stroke-width="11" stroke-dasharray="2 6"/>
+   <use href="#zip" stroke="#293d51" stroke-width="3"/>
+  </g>
+  <g transform="translate(1283 34) rotate(-36)" fill="url(#metal)" stroke="#3e4853" stroke-width="2" filter="url(#shade)">
+   <rect x="-23" y="-16" width="49" height="32" rx="10" transform="rotate(32)"/>
+   <path fill-rule="evenodd" d="M-10 4Q0 -2 11 5L19 86Q19 96 10 97H-10Q-19 96 -18 86ZM-7 49L-9 84H10L7 49Z"/>
+   <rect x="-5" y="-9" width="11" height="36" rx="5"/>
+  </g>
+ </svg>
+ <svg width="100%" height="100%" viewBox="0 0 1600 900" preserveAspectRatio="xMinYMid slice">
+  <g transform="translate(-64 315) rotate(-9)" filter="url(#shade)">
+   <path d="M274 65H314Q321 65 321 72V92H274Z" fill="#b84642"/>
+   <path d="M296 71V86M302 71V86M308 71V86" stroke="#ffe6d2" stroke-width="3"/>
+   <use href="#pocket" fill="url(#cloth)" stroke="#365575" stroke-width="5"/>
+   <use href="#pocket" transform="translate(5 6) scale(.96)" stroke="#f2cf91" stroke-width="2.5" stroke-dasharray="9 5" fill="none"/>
+   <use href="#pocket" transform="translate(9 12) scale(.91)" stroke="#e4be86" stroke-width="2" stroke-dasharray="8 5" fill="none"/>
+   <path d="M-20 0Q116 10 285 0V54Q160 67 -20 54Z" fill="url(#hem)" stroke="#4c7090" stroke-width="2"/>
+   <path d="M50 5l26 2m5 0l8 -2 9 2 23 -1m67 -2l20 1 7 -2 13 1m32 -2l18 -2m6 66l-2 24m0 61v17m-1 86l-1 32" fill="none" stroke="#f0e9ce" stroke-width="2.4" opacity=".65"/>
+   <path d="M-20 11Q120 20 277 11M-20 44Q120 55 279 44" stroke="#ffdb9e" stroke-width="2.6" stroke-dasharray="9 5" fill="none"/>
+   <circle cx="269" cy="28" r="8" fill="#b58050" stroke="#79543d" stroke-width="2"/>
+   <g transform="translate(184 161) rotate(19)">
+    <path d="M0 24Q17 56 3 88" fill="none" stroke="#526843" stroke-width="5"/>
+    <path d="M8 71Q-27 69 -31 41Q-1 41 8 71M9 56Q9 21 42 21Q37 46 9 56" fill="#92ab71" stroke="#617c55" stroke-width="3"/>
+    <use href="#petal"/><use href="#petal" transform="rotate(51)"/><use href="#petal" transform="rotate(103)"/><use href="#petal" transform="rotate(154)"/><use href="#petal" transform="rotate(206)"/><use href="#petal" transform="rotate(257)"/><use href="#petal" transform="rotate(309)"/>
+    <circle r="12" fill="#f6bf4e" stroke="#bf8535" stroke-width="3"/>
+   </g>
+  </g>
+ </svg>
+ <rect width="100%" height="100%" fill="white" filter="url(#wash)" opacity=".62"/>
+ <rect width="100%" height="100%" fill="url(#twill)" opacity=".21"/>
+ <rect width="100%" height="100%" fill="white" filter="url(#lint)" style="mix-blend-mode:soft-light" opacity=".48"/>
+ <use href="#star" x="93%" y="82%"/><use href="#star" x="91%" y="85%"/>
+</svg>
