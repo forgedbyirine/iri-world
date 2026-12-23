@@ -310,13 +310,13 @@ a.contact-icon:hover,
 }
 
 
-/* Mobile native scrolling and performance */
+/* Mobile native scrolling */
 
 @media (max-aspect-ratio: 1/1) and (max-width: 1024px) {
 
   .contact-scene {
     touch-action: pan-x pinch-zoom;
-    filter: none;
+    filter: saturate(.8) brightness(.94);
   }
 
   .contact-world {
@@ -396,38 +396,23 @@ a.contact-icon:hover,
     display: none;
   }
 
-  /* Disable expensive procedural texture rendering */
+  /* Keep expensive procedural noise disabled */
 
   .phone-live-texture {
     display: none;
   }
 
-  /* Simplify the phone casing shadow */
-
-  .phone-finish {
-    filter: drop-shadow(.3cqw .5cqw .5cqw #10253e70);
-  }
-
-  /* Remove expensive repeated filters on mobile */
-
-  .phone-prints,
-  .phone-nav-sticker,
-  .contact-icon,
-  .phone-tile,
-  .phone-title,
-  .phone-status,
-  .contact-icon > :first-child:not(.phone-tile) {
-    filter: none;
-  }
-
-  .contact-icon:enabled:hover,
-  a.contact-icon:hover,
-  .contact-icon:focus-visible {
-    filter: none;
-  }
+  /* Avoid animated filter transitions */
 
   .contact-icon {
     transition: none;
+  }
+
+  /* Preserve original colours during touch interaction */
+
+  .contact-icon:enabled:hover,
+  a.contact-icon:hover {
+    filter: drop-shadow(.04cqw .08cqw .08cqw #040d1c85);
   }
 }
 
