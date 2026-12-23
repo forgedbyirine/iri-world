@@ -23,7 +23,7 @@
   .locker-shelf-tab .locker-lettering { flex: none; margin-block: -.375em; }
 }
 :root { font-family: "Segoe Print", "Comic Sans MS", cursive; color: #143e42; }
-* { box-sizing: border-box; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 body { margin: 0; }
 button {
   appearance: none;
