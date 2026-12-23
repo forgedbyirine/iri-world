@@ -35,7 +35,7 @@ button {
   cursor: pointer;
   touch-action: manipulation;
 }
-button:focus-visible { outline: 3px solid #fff365; outline-offset: 3px; }
+button:focus-visible { outline: 3px solid #14474a; outline-offset: 3px; }
 .scrapbook {
   background: #d6c4aa url('./plaster.jpg') center / cover;
   height: 100vh;
@@ -393,7 +393,7 @@ button:focus-visible { outline: 3px solid #fff365; outline-offset: 3px; }
   z-index: 5;
 }
 .door-decoration.is-selected { outline: 1px dashed #fff7d5; }
-.inside-door .inner-close:focus-visible .close-label { outline: 2px solid #fff365; }
+.inside-door .inner-close:focus-visible .close-label { outline: 2px solid #14474a; }
 .close-label {
   position: absolute;
   top: 45%;
@@ -452,7 +452,7 @@ button:focus-visible { outline: 3px solid #fff365; outline-offset: 3px; }
 .object .cutout { height: 100%; transition: transform .18s, filter .18s; }
 .item:has(.object:is(:hover,:focus-visible,:active)) { z-index: 3; }
 .object:is(:hover,:focus-visible,:active) .cutout { transform: translateY(-1.5%) scale(1.035); filter: brightness(1.15); }
-.object:focus-visible { filter: drop-shadow(0 0 4px yellow); }
+.object:focus-visible { filter: drop-shadow(0 0 4px #14474a); }
 .hint {
   position: absolute;
   left: 50%;

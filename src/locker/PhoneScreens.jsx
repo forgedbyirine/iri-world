@@ -23,6 +23,11 @@ const links = {
   Weather: 'https://www.google.com/search?q=weather',
 }
 
+const portfolioEnabled = false
+const resumeEnabled = false
+const linkedInEnabled = false
+const emailEnabled = false
+
 function Calculator() {
   const [display, show] = useState('0')
   const [pending, setPending] = useState(null)
@@ -170,12 +175,20 @@ export const HomeScreen = memo(function HomeScreen() {
       </>
 
       if (links[name]) {
+        const enabled = name === 'Portfolio' ? portfolioEnabled
+          : name === 'Resume' ? resumeEnabled
+          : name === 'LinkedIn' ? linkedInEnabled
+          : name === 'Email' ? emailEnabled
+          : true
+
         return <a
           key={name}
           {...props}
-          href={links[name]}
-          target={/^(https?:|\/)/.test(links[name]) ? '_blank' : undefined}
+          href={enabled ? links[name] : undefined}
+          target={enabled && /^(https?:|\/)/.test(links[name]) ? '_blank' : undefined}
           rel="noopener noreferrer"
+          aria-disabled={!enabled || undefined}
+          tabIndex={enabled ? undefined : -1}
         >
           {content}
         </a>
