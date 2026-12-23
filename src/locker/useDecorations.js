@@ -19,9 +19,15 @@ export default function useDecorations() {
   const [error, setError] = useState('')
   const [history, setHistory] = useState([])
   const published = useRef(defaultDecorations)
+  const justSaved = useRef(false)
 
   useEffect(() => {
     if (owner || busy) return
+    // The completed write already supplied the layout for this lock transition.
+    if (justSaved.current) {
+      justSaved.current = false
+      return
+    }
     let active = true
     lockerLayout().then(layout => {
       if (active) setItems(loadLayout(layout))
@@ -53,7 +59,8 @@ export default function useDecorations() {
     if (!owner || busy) return false
     setBusy(true)
     try {
-      if (!discard && next !== published.current) {
+      const shouldWrite = !discard && next !== published.current
+      if (shouldWrite) {
         await lockerLayout([{ lockerVersion: 2 }, ...next])
         published.current = next
       }
@@ -62,6 +69,7 @@ export default function useDecorations() {
         return true
       }
       await lock()
+      justSaved.current = shouldWrite
       if (discard) setItems(published.current)
       setHistory([])
       setOwner(false)

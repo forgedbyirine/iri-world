@@ -311,15 +311,17 @@ export default function DiarySection({ onBack, reduced }) {
     let cancelled = false
     back.current.focus({ preventScroll: true })
     document.title = 'Personal Journal | IRI-WORLD'
+    let refreshing = false
     function refresh() {
-      if (current.current) return
+      if (current.current || refreshing) return
+      refreshing = true
       readBook('published').then(value => {
         if (cancelled || current.current) return
         if (value) setPublished(value)
         setStatus('')
       }).catch(() => {
         if (!cancelled && !current.current) setStatus('Could not load the published diary')
-      })
+      }).finally(() => { refreshing = false })
     }
     refresh()
     window.addEventListener('focus', refresh)

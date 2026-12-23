@@ -1,8 +1,9 @@
+import { memo } from 'react'
 import inside from './inside.jpg'
 import grain from '../diary/grain.svg'
 
 // Register these details to inside.jpg, leaving the shared illustration untouched.
-export default function ShelfDetails() {
+export default memo(function ShelfDetails() {
   return <svg className="shelves" viewBox="0 0 1122 1402" preserveAspectRatio="none"
     aria-hidden="true" pointerEvents="none">
     <defs>
@@ -115,4 +116,4 @@ export default function ShelfDetails() {
       </g>
     </g>
   </svg>
-}
+})

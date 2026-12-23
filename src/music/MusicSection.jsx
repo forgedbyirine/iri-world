@@ -14,18 +14,12 @@ import './music.css'
 const stamp = seconds => Math.floor(seconds / 60) + ':' + String(Math.floor(seconds % 60)).padStart(2, '0')
 const stopped = { playing:false, elapsed:0, duration:0 }
 
-export default function MusicSection(props) {
-  const [visited, setVisited] = useState(props.active)
-  if (props.active && !visited) setVisited(true)
-  return visited ? <Collection {...props} /> : null
-}
-
 function Control({name,label,click,selected,solid=false}){
   return <button type="button" aria-label={label} title={label} aria-pressed={selected}
     onClick={click}><Icon name={name} solid={solid}/></button>
 }
 
-function Collection({ active, onBack, reduced }) {
+export default function MusicSection({ active, onBack, reduced }) {
   const back = useRef(null)
   const audio = useRef(null)
   const controller = useRef(null)

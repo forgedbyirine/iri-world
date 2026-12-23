@@ -1,7 +1,8 @@
+import { memo } from 'react'
 import DecorationVisual from './DecorationVisual.jsx'
 import { decorationAsset } from './decorations.js'
 
-export function DoorDecoration({ item, selected, dragging, onStartDrag, onSelect }) {
+export const DoorDecoration = memo(function DoorDecoration({ item, selected, dragging, onStartDrag, onSelect }) {
   const asset = decorationAsset(item)
   const className = [
     'door-decoration',
@@ -39,7 +40,7 @@ export function DoorDecoration({ item, selected, dragging, onStartDrag, onSelect
       {dragging && <span className="peel-corner" aria-hidden="true" />}
     </div>
   )
-}
+})
 
 export default function DoorArtwork({
   items,

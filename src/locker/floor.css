@@ -30,7 +30,7 @@
   position: absolute;
   inset: -85% -40% -90%;
   transform: perspective(66dvh) rotateX(67deg);
-  background: var(--terrazzo) center / 34dvh 34dvh;
+  background: url('./terrazzo.png') center / 34dvh 34dvh;
 }
 .floor > div::after {
   content: "";

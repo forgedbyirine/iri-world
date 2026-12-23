@@ -1,10 +1,9 @@
 import LockerLabel from '../locker/LockerLabel'
 import { AnimatePresence, MotionConfig, motion, useReducedMotion } from 'framer-motion'
-import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
 import Corridor from '../locker/Corridor.jsx'
 import Guardian from '../locker/Guardian.jsx'
-import { terrazzo } from '../locker/terrazzo.js'
 import LockerObject from '../locker/LockerObject.jsx'
 import Destination from '../locker/Destination.jsx'
 import SoundButton from '../locker/SoundButton.jsx'
@@ -19,14 +18,46 @@ import useDecorations from '../locker/useDecorations.js'
 import { decorationAsset } from '../locker/decorations.js'
 import door from '../locker/steel.jpg'
 import inside from '../locker/inside.jpg'
-import ContactSection from '../locker/ContactSection.jsx'
-import DiarySection from '../diary/DiarySection.jsx'
-import Gallery from '../gallery/Gallery.jsx'
-import CreativeWorks from '../works/CreativeWorks.jsx'
-import MusicSection from '../music/MusicSection.jsx'
+// Keep the shared fonts and original stylesheet cascade available on first paint.
+import '../locker/phoneApps.css'
+import '../locker/deskBelongings.css'
+import '../locker/contactDesk.css'
+import '../locker/contact.css'
+import '../diary/desk.css'
+import '../diary/diary.css'
+import '../diary/editing.css'
+import '../gallery/gallery.css'
+import '../gallery/room.css'
+import '../works/works.css'
+import '../works/finish.css'
+import '../music/shelf.css'
+import '../music/music.css'
 import '../locker/locker.css'
 
-const floorStyle = { '--terrazzo': terrazzo() }
+const loaders = {
+  contact: () => import('../locker/ContactSection.jsx'),
+  journal: () => import('../diary/DiarySection.jsx'),
+  'photo-diary': () => import('../gallery/Gallery.jsx'),
+  'creative-works': () => import('../works/CreativeWorks.jsx'),
+  music: () => import('../music/MusicSection.jsx'),
+}
+const ContactSection = lazy(loaders.contact)
+const DiarySection = lazy(loaders.journal)
+const Gallery = lazy(loaders['photo-diary'])
+const CreativeWorks = lazy(loaders['creative-works'])
+const MusicSection = lazy(loaders.music)
+
+function warmRoom(event) {
+  const slug = event.target.closest('[data-room]')?.dataset.room
+  loaders[slug]?.().catch(() => {}) // Navigation can retry a failed speculative load.
+}
+
+// Keep the player mounted after its first visit so playback survives navigation.
+function MusicPlayer(props) {
+  const [visited, setVisited] = useState(props.active)
+  if (props.active && !visited) setVisited(true)
+  return visited ? <MusicSection {...props} /> : null
+}
 const narrowScreen = window.matchMedia('(max-aspect-ratio: 1/1) and (max-width: 1024px)')
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value))
 const doorAspect = 809 / 1942
@@ -381,7 +412,7 @@ export default function HomePage() {
         onPointerUp={finishDecorationDrag}
         onPointerCancel={cancelDecorationDrag}
       >
-        <div className="floor" style={floorStyle} aria-hidden="true"><div /></div>
+        <div className="floor" aria-hidden="true"><div /></div>
         <div className="desk" tabIndex={-1} data-open={open} data-peek={peek} ref={locker} inert={Boolean(current)}>
           <div className="locker"
             onTouchStart={event => {
@@ -403,7 +434,8 @@ export default function HomePage() {
             <div className="cabinet" inert={!open || peek}>
               <img className="shelves" src={inside} alt="" draggable="false" />
               <ShelfDetails />
-              <nav aria-label="Explore my locker">
+              <nav aria-label="Explore my locker" onPointerDown={warmRoom} onFocus={warmRoom}
+                onPointerOver={warmRoom}>
                 {rooms.map(room => <LockerObject key={room.slug} room={room}
                   onVisit={async item => {
                     if (!lockerDecorations.owner || await saveLocker()) navigate('/' + item.slug, {state:{fromLocker:true}})
@@ -511,10 +543,14 @@ export default function HomePage() {
           inner={open} arranging={dragging?.moved}
           disabled={disabled} setUploading={setUploading} safePoint={findSafeDoorPoint}
         />}
-        <MusicSection active={Section === MusicSection} reduced={reduced} onBack={goBack} />
+        <Suspense fallback={null}>
+          <MusicPlayer active={Section === MusicSection} reduced={reduced} onBack={goBack} />
+        </Suspense>
         <AnimatePresence>
           {Section === MusicSection ? null : Section
-            ? <Section key={slug} reduced={reduced} onBack={goBack} />
+            ? <Suspense key={slug} fallback={null}>
+                <Section reduced={reduced} onBack={goBack} />
+              </Suspense>
             : current && <motion.div className="room-layer" key={slug} initial={{opacity:0}}
               animate={{opacity:1}} exit={{opacity:0}} transition={{duration:reduced ? 0 : .17}}>
               <Destination room={current} reduced={reduced} onBack={goBack} />

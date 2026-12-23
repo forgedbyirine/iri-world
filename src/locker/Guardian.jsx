@@ -1,4 +1,4 @@
-﻿import { useEffect, useRef } from 'react'
+﻿import { memo, useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { animateGuardian } from './guardian.js'
 import './floor.css'
@@ -25,7 +25,7 @@ function Leg({ front }) {
   </g>
 }
 
-function Tabby() {
+const Tabby = memo(function Tabby() {
   return (
     <svg viewBox="0 0 180 144" aria-hidden="true">
       <defs><clipPath id="ear-tip"><path d="M-44 -49H-10L-26 -25L-44 -20Z"/></clipPath>
@@ -62,7 +62,7 @@ function Tabby() {
       </g>
     </svg>
   )
-}
+})
 function BoxDecoration({ item, selected, dragging, onStartDrag, onSelect }) {
   const asset = decorationAsset(item)
   return (
