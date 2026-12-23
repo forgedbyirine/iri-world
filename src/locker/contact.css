@@ -57,12 +57,11 @@
     url('../diary/leaf.jpg') center / cover, #fff4dd;
   background-blend-mode: soft-light, multiply;
   clip-path: polygon(
-    1% 6%, 9% 4%, 13% 6%, 21% 3%, 32% 5%, 42% 2%,
-    49% 4%, 58% 2%, 71% 4%, 76% 2%, 86% 5%, 98% 3%,
-    97% 19%, 100% 27%, 98% 37%, 99% 59%, 97% 67%,
-    99% 78%, 98% 94%, 88% 96%, 84% 93%, 77% 98%,
-    70% 95%, 62% 99%, 53% 96%, 45% 98%, 39% 95%,
-    28% 99%, 21% 95%, 17% 97%, 2% 94%, 3% 81%,
+    1% 6%, 9% 4%, 13% 6%, 21% 3%, 32% 5%, 42% 2%, 49% 4%,
+    58% 2%, 71% 4%, 76% 2%, 86% 5%, 98% 3%, 97% 19%, 100% 27%,
+    98% 37%, 99% 59%, 97% 67%, 99% 78%, 98% 94%, 88% 96%,
+    84% 93%, 77% 98%, 70% 95%, 62% 99%, 53% 96%, 45% 98%,
+    39% 95%, 28% 99%, 21% 95%, 17% 97%, 2% 94%, 3% 81%,
     0 73%, 2% 61%, 1% 46%, 3% 38%, 1% 28%, 2% 17%
   );
 }
@@ -311,12 +310,13 @@ a.contact-icon:hover,
 }
 
 
-/* Native diary-style mobile navigation */
+/* Mobile native scrolling and performance */
 
 @media (max-aspect-ratio: 1/1) and (max-width: 1024px) {
 
   .contact-scene {
     touch-action: pan-x pinch-zoom;
+    filter: none;
   }
 
   .contact-world {
@@ -381,8 +381,6 @@ a.contact-icon:hover,
     scroll-snap-align: end;
   }
 
-  /* Prevent game gestures from sliding the phone */
-
   .contact-phone .contact-board,
   .contact-phone .snake-display,
   .contact-phone .contact-key {
@@ -396,6 +394,40 @@ a.contact-icon:hover,
 
   .phone-prints > :is(:nth-child(2), :nth-child(3)) {
     display: none;
+  }
+
+  /* Disable expensive procedural texture rendering */
+
+  .phone-live-texture {
+    display: none;
+  }
+
+  /* Simplify the phone casing shadow */
+
+  .phone-finish {
+    filter: drop-shadow(.3cqw .5cqw .5cqw #10253e70);
+  }
+
+  /* Remove expensive repeated filters on mobile */
+
+  .phone-prints,
+  .phone-nav-sticker,
+  .contact-icon,
+  .phone-tile,
+  .phone-title,
+  .phone-status,
+  .contact-icon > :first-child:not(.phone-tile) {
+    filter: none;
+  }
+
+  .contact-icon:enabled:hover,
+  a.contact-icon:hover,
+  .contact-icon:focus-visible {
+    filter: none;
+  }
+
+  .contact-icon {
+    transition: none;
   }
 }
 
