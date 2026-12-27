@@ -7,7 +7,7 @@ import mirror from '../locker/iri-photo-selfie.jpg'
 import berry from '../locker/ref-sticker-strawberry.png'
 import bunny from '../locker/ref-sticker-bunny.png'
 import star from '../locker/ref-sticker-cat-star.png'
-import { clamp, release, rotate } from './motion'
+import { clamp, panBoard, rotate, trackBoard } from './motion'
 import Stationery from './Stationery'
 import NotePaper, { Inks, PaperPalette } from './NotePaper'
 import './gallery.css'
@@ -53,24 +53,25 @@ async function photo(file) {
   return {src, ratio:canvas.height/canvas.width}
 }
 
-// Keep event closures current without rendering every sibling on each physics tick.
-const Piece=memo(function Piece({i,chosen,owner,handlers}) {
+// Keep unchanged pieces mounted and skip their renders when selection or one item changes.
+const Piece=memo(function Piece({i,chosen,owner,handlers,select}) {
   function events(k) {
-    const handle=name=>e=>{
-      const {controls,loosePin}=handlers.current
-      const actions=i.type==='pin'?loosePin(i,i.pins[k]):controls(i,k)
-      actions[name]?.(e)
-    }
+    if(!owner) return k===undefined && i.type==='photo'
+      ? {onClick:e=>handlers.current.openPhoto(e,i)}
+      : {disabled:true}
     return {
-      onPointerDown:handle('onPointerDown'), onPointerMove:handle('onPointerMove'),
-      onPointerUp:handle('onPointerUp'), onPointerCancel:handle('onPointerCancel'),
-      onLostPointerCapture:handle('onLostPointerCapture'), onClick:handle('onClick'),
+      onPointerDown:e=>handlers.current.start(e,i,k),
+      onClick:e=>{
+        if(e.detail) return
+        if(k===undefined) select(i.id)
+        else handlers.current.pull(i,k)
+      },
     }
   }
   return <div className={'g-piece '+i.type+(chosen?' chosen':'')}
     style={{left:0,top:0,width:pct(i.w/1100),height:pct(i.h/660),
       '--paper-angle':i.a+'deg',transform:'translate('+pct(i.x/i.w-.5)+','+pct(i.y/i.h-.5)+') rotate('+i.a+'deg)'}}>
-    {i.type!=='pin' && <button className={i.paper?'g-paper g-custom-note':'g-paper'} style={{color:i.ink,fontFamily:noteFonts[i.font],touchAction:owner || !i.pins.length?'none':'pan-x'}}
+    {i.type!=='pin' && <button className={i.paper?'g-paper g-custom-note':'g-paper'} style={{color:i.ink,fontFamily:noteFonts[i.font],touchAction:owner?'none':'pan-x pinch-zoom'}}
       aria-label={i.type==='photo'?'Open photograph '+i.id:i.type} {...events()}>
       {i.type==='note'?(i.paper?<NotePaper item={i}/>:i.text):<Stationery src={i.src} images={images}/>}
     </button>}
@@ -79,7 +80,7 @@ const Piece=memo(function Piece({i,chosen,owner,handlers}) {
   </div>
 })
 
-export default function Gallery({onBack,reduced}) {
+export default function Gallery({onBack}) {
   const [items,set] = useState(()=>lastBoard() ?? [])
   const [loading,loadingBoard] = useState(()=>!lastBoard())
   const session = useRef(false)
@@ -92,7 +93,7 @@ export default function Gallery({onBack,reduced}) {
   const [busy,wait] = useState(false)
   const [status,say] = useState('')
   const [color,choose] = useState(palette[0])
-  const board = useRef(null), drag = useRef(null), frames = useRef(new Map())
+  const board = useRef(null), drag = useRef(null)
   const current = items.find(i=>i.id===selected)
   const writing = useRef(null)
   useLayoutEffect(()=>{
@@ -109,10 +110,8 @@ export default function Gallery({onBack,reduced}) {
   const dialog = useRef(null)
   const picker = useRef(null)
   const draftState = useRef({saved:null,latest:null})
-  const dropped = useRef(null)
+  const ghost = useRef(null)
   const [spare,preview] = useState(null)
-  const pan = useRef(0)
-  useEffect(()=>()=>cancelAnimationFrame(pan.current),[])
   useEffect(()=>{
     if(!night || !matchMedia('(prefers-reduced-motion: no-preference)').matches) return
     const scroller=board.current.closest('.g-scroll')
@@ -139,13 +138,7 @@ export default function Gallery({onBack,reduced}) {
     }
   },[night])
 
-  function stop(id) {
-    cancelAnimationFrame(frames.current.get(id))
-    frames.current.delete(id)
-  }
   function reset() {
-    frames.current.forEach(cancelAnimationFrame)
-    frames.current.clear()
     set(published.current ?? initial)
     select(null)
   }
@@ -153,6 +146,7 @@ export default function Gallery({onBack,reduced}) {
     let live = true
     const draft = draftState.current
     function flush() {
+      if(drag.current || draft.adjusting) return
       if(draft.latest && draft.latest!==draft.saved && draft.latest!==draft.saving) {
         const snapshot=draft.latest
         draft.saving=snapshot
@@ -166,12 +160,14 @@ export default function Gallery({onBack,reduced}) {
     function onVisibility() { if(document.hidden) flush() }
     document.addEventListener('visibilitychange',onVisibility)
     draft.flush=flush
-    const animations = frames.current
     document.title = 'Photo Gallery | IRI-WORLD'
     return ()=>{
       live=false
       document.title='IRI-WORLD'
-      animations.forEach(cancelAnimationFrame)
+      drag.current?.cancel()
+      drag.current=null
+      draft.adjusting=false
+      clearTimeout(draft.timer)
       document.removeEventListener('visibilitychange',onVisibility)
       flush()
       if(session.current) lock()
@@ -267,8 +263,8 @@ export default function Gallery({onBack,reduced}) {
     const draft=draftState.current
     draft.latest=items
     if(items===draft.saved) return
-    const timer=setTimeout(draft.flush,500)
-    return ()=>clearTimeout(timer)
+    draft.timer=setTimeout(draft.flush,500)
+    return ()=>clearTimeout(draft.timer)
   },[owner,items])
 
   function patch(id,changes) {
@@ -300,6 +296,7 @@ export default function Gallery({onBack,reduced}) {
     finally { wait(false) }
   }
   async function finish(action) {
+    if(drag.current || busy) return
     show(false)
     wait(true)
     try {
@@ -347,87 +344,82 @@ export default function Gallery({onBack,reduced}) {
     finally { wait(false) }
   }
   function pull(item,index) {
+    if(!owner || !session.current || busy || drag.current) return
     playObject('pinOut')
-    stop(item.id)
-    const pins = item.pins.filter((_,k)=>k!==index)
-    patch(item.id,{pins})
-    if(owner || pins.length>1) return
-    const step = release(item,pins,reduced)
-    let last = performance.now()
-    function tick(now) {
-      let dt = Math.max(.001,Math.min(.05,(now-last)/1000))
-      last=now
-      let state
-      do {
-        state=step(Math.min(dt,.008))
-        dt-=.008
-      } while(dt>0 && !state.done)
-      const {done,...pose}=state
-      patch(item.id,pose)
-      if(!done) frames.current.set(item.id,requestAnimationFrame(tick))
-      else frames.current.delete(item.id)
+    if(item.type==='pin') set(prev=>prev.filter(i=>i.id!==item.id))
+    else patch(item.id,{pins:item.pins.filter((_,k)=>k!==index)})
+  }
+
+  function resumeDraft() {
+    const draft=draftState.current
+    clearTimeout(draft.timer)
+    if(draft.latest!==draft.saved) draft.timer=setTimeout(draft.flush,500)
+  }
+  function adjust(e) {
+    if(e.target.type!=='range' || !e.isPrimary || e.button!==0) return
+    const slider=e.target
+    slider.setPointerCapture(e.pointerId)
+    draftState.current.adjusting=true
+    slider.addEventListener('lostpointercapture',()=>{
+      draftState.current.adjusting=false
+      resumeDraft()
+    },{once:true})
+  }
+
+  function begin(e,paint,commit) {
+    if(!owner || !session.current || busy || drag.current || !e.isPrimary || e.button!==0) return false
+    drag.current=trackBoard(e,board.current,paint,(point,cancelled)=>{
+      drag.current=null
+      if(!cancelled && session.current) commit(point)
+      // A previous edit's debounce may have expired while the pointer was down.
+      resumeDraft()
+    })
+    return true
+  }
+
+  function start(e,i,index) {
+    const loose=i.type==='pin'
+    const pin=index!==undefined && !loose
+    const node=pin?e.currentTarget:e.currentTarget.closest('.g-piece')
+    const origin=locate(e)
+    const position=({x,y})=>{
+      const dx=x-origin.x, dy=y-origin.y
+      if(pin) {
+        const p=i.pins[index], v=rotate(dx,dy,-i.a)
+        return {u:clamp(p.u+v.x/i.w,.03,.97),v:clamp(p.v+v.y/i.h,.03,.97)}
+      }
+      if(loose) return {x:i.x+dx,y:i.y+dy}
+      return {x:clamp(i.x+dx,i.w*.35,1100-i.w*.35),y:clamp(i.y+dy,i.h*.45,660-i.h*.45)}
     }
-    tick(last)
-  }
-  function start(e,item,index) {
-    dropped.current=null
-    if(!e.isPrimary || e.button!==0 || busy || drag.current) return
-    if(index===undefined && !owner && item.pins.length) return
-    stop(item.id)
-    e.currentTarget.setPointerCapture(e.pointerId)
-    drag.current={item,index,...locate(e),pointer:e.pointerId}
-    if(owner) select(item.id)
-  }
-  function move(e) {
-    const d=drag.current
-    if(!d || d.pointer!==e.pointerId) return
-    const {item:i,index}=d
-    const rect=board.current.getBoundingClientRect()
-    const point=locate(e,rect)
-    const dx=point.x-d.x, dy=point.y-d.y
-    if(!d.moved && Math.hypot(dx,dy)<6) return
-    d.moved=true
-    if(index!==undefined) {
-      if(!owner) {
-        const delta=rotate(dx,dy,-i.a)
-        const scale=rect.width/1100
-        e.currentTarget.style.translate=delta.x*scale+'px '+delta.y*scale+'px'
+    function paint(point) {
+      if(!point) { node.style.translate=''; return }
+      const next=position(point)
+      const dx=pin?(next.u-i.pins[index].u)*i.w:next.x-i.x
+      const dy=pin?(next.v-i.pins[index].v)*i.h:next.y-i.y
+      node.style.translate=dx*point.scale+'px '+dy*point.scale+'px'
+    }
+    if(begin(e,paint,point=>{
+      if(!point.moved) {
+        if(index!==undefined) pull(i,index)
         return
       }
-      const v=rotate(dx,dy,-i.a)
-      patch(i.id,{pins:i.pins.map((p,k)=>k===index ? {...p,u:clamp(p.u+v.x/i.w,.03,.97),v:clamp(p.v+v.y/i.h,.03,.97)}:p)})
-    } else {
-      patch(i.id,{x:clamp(i.x+dx,i.w*.35,1100-i.w*.35),y:clamp(i.y+dy,i.h*.45,660-i.h*.45)})
-    }
-  }
-  function end(e,cancel) {
-    const d=drag.current
-    if(!d || d.pointer!==e.pointerId) return
-    drag.current=null
-    e.currentTarget.style.translate=''
-    const {item:i,index,moved}=d
-    if(cancel) return
-    if(index!==undefined) {
-      // Touch browsers can retarget the click to the photo after its pin disappears.
-      dropped.current=i.id
-      if(!owner || !moved) pull(i,index)
-    } else if(i.type==='sticker') {
-      if(moved && e.clientY>board.current.getBoundingClientRect().bottom) {
+      const next=position(point)
+      if(loose) {
+        set(prev=>prev.filter(item=>item.id!==i.id))
+        place({color:i.pins[index].color},next)
+      } else if(pin) {
+        patch(i.id,{pins:i.pins.map((p,k)=>k===index?{...p,...next}:p)})
+      } else if(i.type==='sticker' && point.y>660) {
         set(prev=>prev.filter(item=>item.id!==i.id))
         select(null)
-      }
-    } else if(!owner) {
-      if(moved) {
-        dropped.current=i.id
-        playObject('pinIn')
-        patch(i.id,{pins:[tack()],a:clamp(i.a,-12,12)})
-      }
-    }
+      } else patch(i.id,next)
+    })) select(loose?null:i.id)
   }
   function locate(e,r=board.current.getBoundingClientRect()) {
     return {x:(e.clientX-r.left)*1100/r.width,y:(e.clientY-r.top)*660/r.height}
   }
   function place(supply,point) {
+    if(!owner || busy || !session.current) return
     const {x,y}=point
     if(x<0 || x>1100 || y<0 || y>660) return
     playObject(supply.src ? 'sticker' : 'pinIn')
@@ -440,114 +432,67 @@ export default function Gallery({onBack,reduced}) {
       if(i.type==='pin') continue
       const v=rotate(x-i.x,y-i.y,-i.a)
       if(Math.abs(v.x)>i.w/2 || Math.abs(v.y)>i.h/2) continue
-      stop(i.id)
       patch(i.id,{pins:[...i.pins,{...pin,u:.5+v.x/i.w,v:.5+v.y/i.h}]})
       return
     }
     add({...point,type:'pin',w:36,h:36,pins:[pin],a:0})
   }
-  function edgeScroll(e,update) {
-    cancelAnimationFrame(pan.current)
-    const scroller=board.current.closest('.g-scroll')
-    const step=e.clientX<38?-6:e.clientX>scroller.clientWidth-38?6:0
-    if(!step) return
-    const tick=()=>{
-      const before=scroller.scrollLeft
-      scroller.scrollLeft+=step
-      if(before===scroller.scrollLeft) return
-      update(e)
-      pan.current=requestAnimationFrame(tick)
-    }
-    pan.current=requestAnimationFrame(tick)
-  }
-  function loosePin(i,p) {
-    const handlers=supplyControls({color:p.color})
-    const remove=()=>set(prev=>prev.filter(item=>item.id!==i.id))
-    return {...handlers,onPointerUp:e=>{
-      if(!e.currentTarget.hasPointerCapture(e.pointerId)) return
-      remove()
-      const point=locate(e)
-      if(Math.hypot(point.x-i.x,point.y-i.y)>5) handlers.onPointerUp(e)
-      else preview(null)
-    },onClick:e=>{if(!e.detail) remove()}}
-  }
   function supplyControls(supply) {
+    if(!owner) return {disabled:true}
     return {
       onPointerDown:e=>{
-        if(!e.isPrimary || e.button!==0 || busy) return
-        e.currentTarget.setPointerCapture(e.pointerId)
-        preview({...supply,...locate(e)})
+        const origin=locate(e)
+        const rect=e.currentTarget.getBoundingClientRect()
+        const center=locate({clientX:rect.left+rect.width/2,clientY:rect.top+rect.height/2})
+        const paint=point=>{
+          if(!point) return preview(null)
+          if(ghost.current) ghost.current.style.translate=
+            (point.x-origin.x)*point.scale+'px '+(point.y-origin.y)*point.scale+'px'
+        }
+        if(begin(e,paint,({x,y})=>{
+          if(supply.color && y>=660) {
+            choose(supply.color)
+            if(current?.pins.length) change({pins:current.pins.map(p=>({...p,color:supply.color}))})
+          } else place(supply,{x:center.x+x-origin.x,y:center.y+y-origin.y})
+        })) preview({...supply,...center})
       },
-      onPointerMove:e=>{
-        if(!e.currentTarget.hasPointerCapture(e.pointerId)) return
-        const update=point=>preview({...supply,...locate(point)})
-        update(e)
-        edgeScroll(e,update)
-      },
-      onPointerUp:e=>{
-        if(!e.currentTarget.hasPointerCapture(e.pointerId)) return
-        preview(null)
-        const point=locate(e)
-        if(owner && supply.color && point.y>=660 && e.currentTarget.closest('.g-ledge')) {
-          choose(supply.color)
-          if(current?.pins.length) change({pins:current.pins.map(p=>({...p,color:supply.color}))})
-        } else place(supply,point)
-      },
-      onPointerCancel:()=>preview(null),
-      onLostPointerCapture:()=>cancelAnimationFrame(pan.current),
       onClick:e=>{
-        if(!e.detail) place(supply,{x:clamp(locate({clientX:innerWidth/2,clientY:0}).x,50,1050),y:330})
+        if(!e.detail && !drag.current) place(supply,{x:clamp(locate({clientX:innerWidth/2,clientY:0}).x,50,1050),y:330})
       }
     }
   }
-  function controls(i,k) {
-    const pin=k!==undefined
-    const draggable=pin || owner || !i.pins.length
-    return {
-      onPointerDown:e=>start(e,i,k),onPointerMove:draggable ? e=>{
-        move(e)
-        if(!pin && drag.current?.moved) edgeScroll(e,move)
-      } : undefined,onPointerUp:e=>end(e,false),
-      onLostPointerCapture:()=>cancelAnimationFrame(pan.current),
-      onPointerCancel:e=>end(e,true),
-      onClick:e=>{
-        if(pin) {if(!e.detail) pull(i,k)}
-        else if(owner) select(i.id)
-        else if(i.type==='photo' && (!e.detail || dropped.current!==i.id)) {
-          const paper=e.currentTarget
-          const rect=paper.getBoundingClientRect()
-          const img=paper.querySelector('img')
-          playObject('paper')
-          inspect({...i,style:{
-            '--ratio':img.naturalWidth/img.naturalHeight || 1,
-            '--from-x':rect.left+rect.width/2-innerWidth/2+'px',
-            '--from-y':rect.top+rect.height/2-innerHeight/2+'px',
-            '--from-angle':i.a+'deg',
-            '--from-width':paper.offsetWidth+'px',
-          }})
-        }
-      }
-    }
+  function openPhoto(e,i) {
+    const paper=e.currentTarget
+    const rect=paper.getBoundingClientRect()
+    const img=paper.querySelector('img')
+    playObject('paper')
+    inspect({...i,style:{
+      '--ratio':img.naturalWidth/img.naturalHeight || 1,
+      '--from-x':rect.left+rect.width/2-innerWidth/2+'px',
+      '--from-y':rect.top+rect.height/2-innerHeight/2+'px',
+      '--from-angle':i.a+'deg',
+      '--from-width':paper.offsetWidth+'px',
+    }})
   }
 
   const handlers=useRef(null)
-  useLayoutEffect(()=>{ handlers.current={controls,loosePin} })
+  useLayoutEffect(()=>{ handlers.current={start,pull,openPhoto} })
 
   return <section className={night?'gallery g-night':'gallery'} aria-label="Photo Gallery" onPointerDownCapture={e=>{
     if(!e.target.closest('.g-secret,.g-menu,form.g-tools,.g-papers')) show(false)
-    if(owner && !e.target.closest('.g-piece,.g-tools,.g-ledge')) select(null)
+    if(owner && !drag.current && !e.target.closest('.g-piece,.g-tools,.g-ledge')) select(null)
   }} onKeyDown={e=>{
     if(e.key!=='Escape') return
     if(view || secret || current) { e.stopPropagation(); show(false); select(null) }
     else if(owner) { e.stopPropagation(); if(!busy) finish('leave') }
   }}>
     <button className="diary-back g-back" aria-label="Return to the locker" disabled={busy && (owner || secret)} onClick={()=>owner?finish('leave'):onBack()}><span aria-hidden="true">↶</span> locker</button>
-    <div className="g-scroll">
+    <div className="g-scroll" onPointerDown={panBoard}>
       <div className="g-wall">
         <WallSwitch night={night} toggle={setNight}/>
         <div className="g-board" ref={board}>
           {items.map(i=><Piece key={i.id} i={i} chosen={owner && selected===i.id}
-            owner={owner} handlers={handlers}/>)}
+            owner={owner} handlers={handlers} select={select}/>)}
           <RoomDetails/>
           <div className="g-ledge">
             {stickers.map((src,k)=>{
@@ -558,7 +503,7 @@ export default function Gallery({onBack,reduced}) {
             {palette.map(c=><button className="g-pin" key={c} aria-label={'Drag pin '+c}
               style={{'--cap':c}} {...supplyControls({color:c})}/>)}
           </div>
-          {spare && <div className="g-preview" style={{left:pct(spare.x/1100),top:pct(spare.y/660)}}>
+          {spare && <div ref={ghost} className="g-preview" style={{left:pct(spare.x/1100),top:pct(spare.y/660),transform:`translate(-50%,-50%) rotate(${spare.angle??0}deg)`}}>
             {spare.src?<Stationery src={spare.src} images={images}/>:<span className="g-pin" style={{'--cap':spare.color}}/>}
           </div>}
         </div>
@@ -597,7 +542,7 @@ export default function Gallery({onBack,reduced}) {
       </figure>
       <button aria-label="Close photograph" onClick={()=>dialog.current.close()}>×</button>
     </dialog>}
-    {owner && current && current.type!=='pin' && <fieldset disabled={busy} className="g-tools g-item"
+    {owner && current && current.type!=='pin' && <fieldset disabled={busy} onPointerDown={adjust} className="g-tools g-item"
       data-bottom={current.y<330}>
         {current.type==='photo' && <label>replace<input type="file" accept="image/*" onChange={e=>upload(e,true)}/></label>}
         {current.type==='note' && <label className="g-font">Font

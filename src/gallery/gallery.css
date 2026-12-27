@@ -1,6 +1,9 @@
+@import '../diary/handwriting.css';
+
 .gallery {
   position:absolute; inset:0; z-index:6; isolation:isolate;
-  font:19px/1.3 Kalam,cursive; color:#fff4d8; user-select:none;
+  --hand:"Journal punctuation", Gaegu, "Segoe Print", cursive;
+  font:19px/1.3 var(--hand); color:#fff4d8; user-select:none;
   background:#32655a;
 }
 .g-scroll { position:absolute; inset:0; overflow:auto hidden; scrollbar-width:none; overscroll-behavior:contain }
@@ -18,7 +21,8 @@
   position:relative; isolation:isolate; width:min(87vw,134dvh); aspect-ratio:5/3;
   container-type:inline-size;
   background:#caa478 url('./cork.svg') center/cover no-repeat;
-  box-shadow:inset 6px 8px 10px -4px #361a0e99,inset 0 0 0 1px #401e1366;
+  box-shadow:inset 6px 8px 10px -4px #361a0e99,inset 0 0 0 1px #401e1366,
+    2px 3px 2px calc(var(--board-size)*.021) #140e0966,6px 8px 8px calc(var(--board-size)*.021) #101d1855;
 }
 .g-board::before,.g-board::after { content:''; position:absolute; pointer-events:none }
 .g-board::before {
@@ -31,7 +35,7 @@
   border-radius:4px;
   box-shadow:inset 1px 2px 2px #ffcf8b55,inset -2px -3px 3px #140905aa;
 }
-.g-board { filter:drop-shadow(2px 3px 1px #140e0966) drop-shadow(6px 8px 4px #101d1855) }
+
 .g-board::after {
   inset:0; z-index:-1;
   background:linear-gradient(135deg,transparent 22%,#42291526);
@@ -72,7 +76,7 @@
   background:radial-gradient(circle at 32% 26%,#fff9df73,transparent 30%,#20000015 44%,#1f0205ad 80%),var(--cap);
   box-shadow:1px 2px 1px -1px #301504aa,3px 5px 3px #180a056b;
 }
-.g-pin:hover::before,.g-pin:active::before { transform:translateY(-3px) scale(1.12);cursor:grabbing }
+.g-pin:enabled:hover::before { transform:translateY(-3px) scale(1.12);cursor:grabbing }
 .g-wall::after {
   /* One shaft of window light, fixed to the wall as the board scrolls. */
   content:''; position:absolute; inset:0; pointer-events:none;
@@ -141,7 +145,7 @@
 .g-menu {
   position:absolute; top:calc(max(6px,env(safe-area-inset-top)) + 47px);right:16px;
   display:grid; width:151px; padding:12px 15px 13px; transform:rotate(2deg);
-  font:18px/1.2 Kalam,cursive;
+  font:18px/1.2 var(--hand);
 }
 .g-menu::after {
   content:'';position:absolute;top:-6px;right:17px;width:46px;height:15px;
@@ -219,7 +223,7 @@ form.g-tools [role=alert]:empty { display:none }
 .g-view img { display:block;width:100%;max-height:64dvh;object-fit:contain }
 .g-view figcaption {
   margin:calc(var(--rim) * .68) 2% 0;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;
-  font:clamp(15px,2.1dvh,17px)/1.3 Kalam,cursive;max-height:14dvh;overflow:hidden;user-select:text;
+  font:clamp(16px,2.1dvh,19px)/1.3 var(--hand);max-height:14dvh;overflow:hidden;user-select:text;
 }
 .g-view button {
   position:absolute;right:-30px;top:-35px;width:44px;height:44px;
@@ -258,12 +262,12 @@ form.g-tools [role=alert]:empty { display:none }
 }
 .g-ledge .g-pin { position:relative;transform:none;width:4%;flex-shrink:0;touch-action:none }
 .g-spare { width:6%;aspect-ratio:1;touch-action:none;cursor:grab;transition:translate .15s }
-.g-spare:hover { translate:0 -5px }
+.g-spare:enabled:hover { translate:0 -5px }
 .g-spare img,.g-preview img,.gallery .sticker svg,.g-spare svg,.g-preview svg {
   width:100%;height:100%;object-fit:contain;display:block;pointer-events:none;
 }
 .g-spare,.g-preview { filter:drop-shadow(2px 3px 2px #200c0777) }
-.g-preview { position:absolute;width:7.36%;aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none;z-index:6 }
+.g-preview { position:absolute;width:7.36%;aspect-ratio:1;pointer-events:none;z-index:6 }
 .g-preview .g-pin { left:50%;top:50% }
 .gallery .sticker .g-paper { cursor:grab }
 .gallery .sticker svg,.g-spare svg { filter:contrast(.96) saturate(.88) }
@@ -275,3 +279,12 @@ form.g-tools [role=alert]:empty { display:none }
   .g-board { width:126dvh; width:126svh }
   .g-board::before { padding:2.66dvh; padding:2.66svh }
 }
+
+.gallery :is(.g-pin,.g-paper,.g-spare):disabled {
+  pointer-events:none;
+  opacity:1;
+  -webkit-text-fill-color:currentColor;
+}
+.g-scroll[data-dragging] .g-pin::before { transform:none }
+.g-scroll[data-dragging] .g-twinkle { animation-play-state:paused }
+.g-scroll[data-dragging] :is(.chosen,.g-preview) { will-change:translate }

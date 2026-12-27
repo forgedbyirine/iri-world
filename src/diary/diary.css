@@ -1,26 +1,5 @@
-﻿@font-face {
-  font-family: Kalam;
-  src: url('./kalam.woff2') format('woff2');
-  font-display: swap;
-}
+@import './handwriting.css';
 
-@font-face {
-  font-family: Gaegu;
-  src: url('./gaegu-latin-400-normal.woff2') format('woff2');
-  font-display: swap;
-}
-@font-face {
-  font-family: Gaegu;
-  src: url('./gaegu-latin-700-normal.woff2') format('woff2');
-  font-weight: 700;
-  font-display: swap;
-}
-/* Gaegu uses full-width quotation marks. Keep contractions together in English. */
-@font-face {
-  font-family: "Journal punctuation";
-  src: local("Arial"),local("Liberation Sans");
-  unicode-range: U+2018-201D;
-}
 .diary-scene {
   --hand: "Journal punctuation", Gaegu, "Segoe Print", cursive;
   --paper: url('./leaf.jpg') center / cover;
