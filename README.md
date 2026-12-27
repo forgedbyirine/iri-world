@@ -1,82 +1,118 @@
+
+<div align="center">
+
 # 🗝️ IRI-WORLD
 
 *Not just a website. A little corner of the internet that feels like me.*
 
-[![Enter IRI-WORLD](https://img.shields.io/badge/Enter-IRI--WORLD-386B70?style=for-the-badge)](https://iri-world.vercel.app)
+[![Explore IRI-WORLD](https://img.shields.io/badge/EXPLORE_IRI--WORLD-E76F61?style=for-the-badge&logo=vercel&logoColor=white)](https://iri-world.vercel.app)
+
+![IRI-WORLD Preview](screenshots/locker.png)
+
+</div>
 
 ---
 
-## ✦ Welcome to my world
+## ✦ A little about this world
 
-IRI-WORLD is an interactive digital universe built around memories, creativity, music and the little things that make life interesting.
+IRI-WORLD is my little corner of the internet, filled with memories, music, creativity and things I love.
 
-Instead of navigating through conventional menus, you open a locker and discover a collection of interactive objects — each leading somewhere different.
+Instead of scrolling through a conventional website, you open a locker and explore the objects inside it. Each object takes you somewhere different.
 
-It's part personal archive, part creative playground, and part experiment in making the internet feel a little more human.
+Part personal archive, part creative playground, and a little bit of chaos.
 
-## What's inside the locker?
+## ✦ Inside the locker
 
-| Object | Experience |
-| :--- | :--- |
-| 📓 **The Diary** | Thoughts, handwritten notes and little pieces of life. |
-| 📷 **Photo Board** | Moments frozen in time, with stories behind them. |
-| 🎨 **The Gallery** | A creative exhibition with likes, comments and virtual auctions. |
-| 💿 **IRIFI** | A personal music space with curated playlists and community recommendations. |
-| 📱 **The Phone** | A playful way to connect, explore and discover more about me. |
-| 🍾 **Time Capsule** | A little space for thoughts and memories worth preserving. |
-| 🐈 **The Cat** | A fluffy little companion in my digital world. |
+### 01. The Diary
 
-## ✦ The design philosophy
+A collection of thoughts, handwritten notes and little pieces of life.
 
-Inspired by everyday objects, tactile textures, childhood nostalgia and the quiet charm of personal spaces.
+![Diary](screenshots/diary.png)
 
-- Soft, cartoon-inspired realism.
-- Denim, paper and textured surfaces.
-- Interactive objects instead of traditional navigation.
-- Playful animations and small discoveries.
-- Responsive experiences for desktop and mobile.
+### 02. Photo Board
 
-Every object has a purpose. Every corner has a little personality.
+Moments frozen in time, each with a story of its own.
 
-## Built with
+![Photo Board](screenshots/photo-board.png)
 
-![React](https://img.shields.io/badge/React-20232A?style=flat-square&logo=react)
-![Vite](https://img.shields.io/badge/Vite-646CFF?style=flat-square&logo=vite&logoColor=white)
-![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=flat-square&logo=javascript&logoColor=black)
-![Supabase](https://img.shields.io/badge/Supabase-3FCF8E?style=flat-square&logo=supabase&logoColor=white)
-![Vercel](https://img.shields.io/badge/Vercel-000000?style=flat-square&logo=vercel)
-![Spotify](https://img.shields.io/badge/Spotify-1DB954?style=flat-square&logo=spotify&logoColor=white)
+### 03. The Gallery
 
-## Behind the scenes
+A space for my creative work, where visitors can leave likes, comments and participate in virtual auctions.
 
-IRI-WORLD combines creative design with functional web development:
+![Gallery](screenshots/gallery.png)
 
-- Interactive, object-based navigation.
-- Owner authentication and protected editing.
-- Cloud-based content storage.
-- Shared likes, comments and music recommendations.
-- Virtual bidding and auction management.
-- Spotify playlist integration.
-- Database access policies for public and private content.
+### 04. IRIFI
 
-## The journey
+My personal music corner. Explore my playlists or leave a song recommendation.
 
-This project began with a simple question:
+![IRIFI](screenshots/irifi.png)
+
+### 05. The Phone
+
+A playful little space to connect and discover more about me.
+
+![Phone](screenshots/phone.png)
+
+### 06. The Cat
+
+Because every little world deserves a fluffy companion.
+
+![Cat](screenshots/cat.png)
+
+---
+
+## ✦ The design
+
+Inspired by childhood nostalgia, everyday objects and the charm of personal spaces.
+
+- Soft, cartoon-inspired realism
+- Denim, paper and tactile textures
+- Object-based navigation
+- Playful interactions and animations
+- Responsive desktop and mobile experiences
+
+## ✦ Built with
+
+![React](https://img.shields.io/badge/React-E76F61?style=flat-square&logo=react&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-E76F61?style=flat-square&logo=vite&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-E76F61?style=flat-square&logo=javascript&logoColor=white)
+![Supabase](https://img.shields.io/badge/Supabase-E76F61?style=flat-square&logo=supabase&logoColor=white)
+![Vercel](https://img.shields.io/badge/Vercel-E76F61?style=flat-square&logo=vercel&logoColor=white)
+![Spotify](https://img.shields.io/badge/Spotify-E76F61?style=flat-square&logo=spotify&logoColor=white)
+
+## ✦ Behind the scenes
+
+- Interactive object-based navigation
+- Protected owner editing
+- Cloud-based content storage
+- Shared likes and comments
+- Virtual bidding and auction management
+- Spotify playlist integration
+- Community music recommendations
+- Database access policies
+
+## ✦ Why I built this
 
 **What if a personal website felt like entering someone's world rather than scrolling through another webpage?**
 
-IRI-WORLD became my way of exploring that idea while learning frontend development, backend integration, interaction design and deployment.
+IRI-WORLD is my attempt at answering that question.
 
-Designed with curiosity, built through experimentation, and brought to life with a little help from AI.
+A little experiment in design, development and making the internet feel more personal.
 
-## Made by Irine
-
-A creative mind exploring the intersection of design, technology and human experience.
-
-[Explore IRI-WORLD](https://iri-world.vercel.app) · [GitHub](https://github.com/forgedbyirine)
+Designed with curiosity, built through experimentation and brought to life with a little help from AI.
 
 ---
 
-*Good things begin with a hello ♡*
+<div align="center">
 
-© 2026 Irine Paul. All rights reserved.
+### Made by Irine ♡
+
+*Good things begin with a hello.*
+
+[![Visit my little world](https://img.shields.io/badge/VISIT_MY_LITTLE_WORLD-E76F61?style=for-the-badge)](https://iri-world.vercel.app)
+
+[iri-world.vercel.app](https://iri-world.vercel.app) · [GitHub](https://github.com/forgedbyirine)
+
+© 2026 Irine Paul
+
+</div>
