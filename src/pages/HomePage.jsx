@@ -1,6 +1,7 @@
+import { entries, useIdleRooms, warmRoom } from './roomEntry'
 import LockerLabel from '../locker/LockerLabel'
 import { AnimatePresence, MotionConfig, motion, useReducedMotion } from 'framer-motion'
-import { lazy, Suspense, useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
+import { memo, Suspense, useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
 import Corridor from '../locker/Corridor.jsx'
 import Guardian from '../locker/Guardian.jsx'
@@ -9,7 +10,7 @@ import Destination from '../locker/Destination.jsx'
 import SoundButton from '../locker/SoundButton.jsx'
 import { rooms } from '../locker/rooms.js'
 import ShelfDetails from '../locker/ShelfDetails'
-import { effectsMuted, muteEffects, playButton, playLatch } from '../locker/sound.js'
+import { effectsMuted, muteEffects, playButton, playLatch, playObject, prepareSounds } from '../locker/sound.js'
 import DoorArtwork from '../locker/DoorArtwork.jsx'
 import InnerDoor from '../locker/InnerDoor.jsx'
 import DecorationVisual from '../locker/DecorationVisual.jsx'
@@ -34,30 +35,14 @@ import '../music/shelf.css'
 import '../music/music.css'
 import '../locker/locker.css'
 
-const loaders = {
-  contact: () => import('../locker/ContactSection.jsx'),
-  journal: () => import('../diary/DiarySection.jsx'),
-  'photo-diary': () => import('../gallery/Gallery.jsx'),
-  'creative-works': () => import('../works/CreativeWorks.jsx'),
-  music: () => import('../music/MusicSection.jsx'),
-}
-const ContactSection = lazy(loaders.contact)
-const DiarySection = lazy(loaders.journal)
-const Gallery = lazy(loaders['photo-diary'])
-const CreativeWorks = lazy(loaders['creative-works'])
-const MusicSection = lazy(loaders.music)
-
-function warmRoom(event) {
-  const slug = event.target.closest('[data-room]')?.dataset.room
-  loaders[slug]?.().catch(() => {}) // Navigation can retry a failed speculative load.
-}
+const MusicSection = entries.music.Section
 
 // Keep the player mounted after its first visit so playback survives navigation.
-function MusicPlayer(props) {
+const MusicPlayer = memo(function MusicPlayer(props) {
   const [visited, setVisited] = useState(props.active)
   if (props.active && !visited) setVisited(true)
   return visited ? <MusicSection {...props} /> : null
-}
+}, (before, after) => !before.active && !after.active)
 const narrowScreen = window.matchMedia('(max-aspect-ratio: 1/1) and (max-width: 1024px)')
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value))
 const doorAspect = 809 / 1942
@@ -138,9 +123,8 @@ function measureLockerGeometry(desk, open, peek) {
 export default function HomePage() {
   const { slug } = useParams()
   const current = rooms.find(room => room.slug === slug)
-  const Section = slug === 'journal' ? DiarySection : slug === 'contact' ? ContactSection :
-    slug === 'music' ? MusicSection : slug === 'photo-diary' ? Gallery :
-    slug === 'creative-works' ? CreativeWorks : null
+  const Section = entries[slug]?.Section
+  useIdleRooms(!current)
   const navigate = useNavigate()
   const location = useLocation()
   const reduced = useReducedMotion()
@@ -160,6 +144,7 @@ export default function HomePage() {
     return () => narrowScreen.removeEventListener('change', updateFrame)
   }, [])
   const [muted, setMuted] = useState(effectsMuted)
+  useEffect(prepareSounds, [])
   const locker = useRef(null)
   const lockerSwipe = useRef(null)
   const doorRef = useRef(null)
@@ -168,6 +153,7 @@ export default function HomePage() {
   const boxAnchorRef = useRef(null)
   const handle = useRef(null)
   const lastRoom = useRef(null)
+  const entering = useRef(false)
   const activeDrag = useRef(null)
   const dragPreview = useRef(null)
 
@@ -176,7 +162,7 @@ export default function HomePage() {
     const anchor = boxAnchorRef.current
     const layer = boxLayer
     const desk = locker.current
-    if (!box || !anchor || !layer || !desk) return
+    if (current || !box || !anchor || !layer || !desk) return
 
     function syncBoxPosition() {
       const boxWidth = parseFloat(getComputedStyle(box).width)
@@ -236,6 +222,16 @@ export default function HomePage() {
       const target = open ? handle.current : locker.current?.querySelector('.object')
       target?.focus({ preventScroll: true })
     })
+  }
+
+  async function visit(item) {
+    if (entering.current || current) return
+    entering.current = true
+    if (lockerDecorations.owner && !await saveLocker()) {
+      entering.current = false
+      return
+    }
+    navigate('/' + item.slug, {state:{fromLocker:true}})
   }
 
   function goBack() {
@@ -346,6 +342,7 @@ export default function HomePage() {
     const inBounds = (rect, x, y) => rect && x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom
     const overBox = inBounds(onBox, event.clientX, event.clientY)
       && (!open || !inBounds(onDoor, event.clientX, event.clientY))
+    if (overBox || active.source === 'box') playObject('box')
     if (active.source === 'box' && overBox) {
       const tray = boxRef.current.querySelector('.box-items').getBoundingClientRect()
       updateDecoration(active.id, {
@@ -388,6 +385,7 @@ export default function HomePage() {
   }
 
   useEffect(() => {
+    entering.current = false
     if (current) {
       lastRoom.current = current.slug
     } else if (lastRoom.current) {
@@ -437,9 +435,7 @@ export default function HomePage() {
               <nav aria-label="Explore my locker" onPointerDown={warmRoom} onFocus={warmRoom}
                 onPointerOver={warmRoom}>
                 {rooms.map(room => <LockerObject key={room.slug} room={room}
-                  onVisit={async item => {
-                    if (!lockerDecorations.owner || await saveLocker()) navigate('/' + item.slug, {state:{fromLocker:true}})
-                  }} />)}
+                  onVisit={visit} />)}
               </nav>
               {narrow && !current && (
                 <button type="button" className="locker-edge-tab" inert={!open || peek}
@@ -502,26 +498,25 @@ export default function HomePage() {
             <div className="locker-box-layer" ref={setBoxLayer} />
           </div>
         </div>
-        {!current && (
-          <Guardian
-            open={open}
-            editorActive={lockerDecorations.owner}
-            muted={muted}
-            reduced={reduced}
-            decorations={lockerDecorations.items}
-            selectedId={selectedDecoration}
-            draggingId={dragging?.source === 'box' ? dragging.id : null}
-            owner={!open && lockerDecorations.owner}
-            disabled={disabled}
-            onLock={() => lockerDecorations.owner ? saveLocker() : setLogin(true)}
-            boxRef={boxRef}
-            boxAnchorRef={boxAnchorRef}
-            boxLayer={boxLayer}
-            onStartDrag={editing ? startDecorationDrag : null}
-            onSelectItem={setSelectedDecoration}
-            onBoxBackground={handleBoxSurface}
-          />
-        )}
+        <Guardian
+          active={!current}
+          open={open}
+          editorActive={lockerDecorations.owner}
+          muted={muted}
+          reduced={reduced}
+          decorations={lockerDecorations.items}
+          selectedId={selectedDecoration}
+          draggingId={dragging?.source === 'box' ? dragging.id : null}
+          owner={!open && lockerDecorations.owner}
+          disabled={disabled}
+          onLock={() => lockerDecorations.owner ? saveLocker() : setLogin(true)}
+          boxRef={boxRef}
+          boxAnchorRef={boxAnchorRef}
+          boxLayer={boxLayer}
+          onStartDrag={editing ? startDecorationDrag : null}
+          onSelectItem={setSelectedDecoration}
+          onBoxBackground={handleBoxSurface}
+        />
         {dragging && (
           <div
             ref={dragPreview}
@@ -546,16 +541,16 @@ export default function HomePage() {
         <Suspense fallback={null}>
           <MusicPlayer active={Section === MusicSection} reduced={reduced} onBack={goBack} />
         </Suspense>
-        <AnimatePresence>
-          {Section === MusicSection ? null : Section
-            ? <Suspense key={slug} fallback={null}>
-                <Section reduced={reduced} onBack={goBack} />
-              </Suspense>
-            : current && <motion.div className="room-layer" key={slug} initial={{opacity:0}}
-              animate={{opacity:1}} exit={{opacity:0}} transition={{duration:reduced ? 0 : .17}}>
-              <Destination room={current} reduced={reduced} onBack={goBack} />
-            </motion.div>}
-        </AnimatePresence>
+        <Suspense fallback={null}>
+          <AnimatePresence>
+            {Section === MusicSection ? null : Section
+              ? <Section key={slug} reduced={reduced} onBack={goBack} />
+              : current && <motion.div className="room-layer" key={slug} initial={{opacity:0}}
+                animate={{opacity:1}} exit={{opacity:0}} transition={{duration:reduced ? 0 : .17}}>
+                <Destination room={current} reduced={reduced} onBack={goBack} />
+              </motion.div>}
+          </AnimatePresence>
+        </Suspense>
         {!Section && <SoundButton muted={muted} onChange={changeSound} />}
       </main>
     </MotionConfig>

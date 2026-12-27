@@ -1,4 +1,5 @@
-﻿import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { playObject } from '../locker/sound'
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { auctionBalance, configured, local, lock, readBook, unlock, writeBook } from '../diary/storage'
 import { visitorKey } from './visitor'
 import { useAuction } from './useAuction'
@@ -172,7 +173,7 @@ function PullCord({onSwitch,reduced}){
         {transform:'rotate(0deg)'}
       ],{duration:940,easing:'ease-out'})
     }
-    if(activate)onSwitch()
+    if(activate){ playObject('cord'); onSwitch() }
   }
   return <button className="cw-cord" aria-label="Gallery mode" onClick={e=>{if(e.detail===0)release(true)}}
     onPointerDown={e=>{
@@ -321,13 +322,21 @@ function Icon({name}){
   </svg>
 }
 
+let lastPublished=collection
+
+const Backdrop=memo(function Backdrop(){
+  return <><Room/><SurfaceFinish/></>
+})
+
 export default function CreativeWorks({onBack,reduced}) {
-  const [works,setWorks]=useState(collection)
+  const [works,setWorks]=useState(lastPublished)
   const [auction,setAuction]=useState(false)
   const [owner,setOwner]=useState(false)
   const market=useAuction(auction,owner)
   useEffect(()=>{
-    auctionBalance(visitorKey()).catch(()=>{})
+    let active=true
+    queueMicrotask(()=>{ if(active)auctionBalance(visitorKey()).catch(()=>{}) })
+    return ()=>{active=false}
   },[])
   const [login,setLogin]=useState(false)
   const [selectedId,select]=useState(null)
@@ -343,26 +352,45 @@ export default function CreativeWorks({onBack,reduced}) {
     return ()=>clearTimeout(timer)
   },[status])
   const wall=useRef(null)
-  const [bounds,setBounds]=useState({width:1200,height:672})
+  const [bounds,setBounds]=useState(()=>({width:Math.max(innerWidth,1.45*innerHeight),height:innerHeight}))
   useLayoutEffect(()=>{
-    const observer=new ResizeObserver(([entry])=>setBounds(entry.contentRect))
+    const observer=new ResizeObserver(([{contentRect}])=>{
+      setBounds(old=>old.width===contentRect.width && old.height===contentRect.height ? old : contentRect)
+    })
     observer.observe(wall.current.firstElementChild)
     return ()=>observer.disconnect()
   },[])
   const {frames,lights}=useMemo(()=>arrange(works,bounds),[works,bounds])
-  const published=useRef(collection)
+  const published=useRef(lastPublished)
   const alive=useRef(false)
+  const editing=useRef(false)
   const index=works.findIndex(work=>work.id===selectedId)
   const current=works[index]
   const behavior=reduced?'instant':'smooth'
   useEffect(()=>{
     alive.current=true
     document.title='Creative Works | IRI-WORLD'
-    let cancelled=false
-    readBook('published',table).then(data=>{
-      if(!cancelled && data) setWorks(published.current=data)
-    }).catch(()=>{if(!cancelled)say('Showing the opening collection. Published works could not load.')})
-    return ()=>{cancelled=true;alive.current=false;document.title='IRI-WORLD';lock()}
+    const controller=new AbortController()
+    async function refresh(){
+      if(controller.signal.aborted)return
+      try {
+        const before=lastPublished
+        const data=await readBook('published',table,controller.signal)
+        if(!controller.signal.aborted && before===lastPublished && data){
+          published.current=lastPublished=data
+          if(!editing.current)setWorks(data)
+        }
+      } catch {
+        if(!controller.signal.aborted && !editing.current)say('Published works could not load.')
+      }
+    }
+    queueMicrotask(refresh)
+    return ()=>{
+      controller.abort()
+      alive.current=false
+      document.title='IRI-WORLD'
+      if(editing.current)lock()
+    }
   },[])
   useEffect(()=>{
     const node=wall.current
@@ -423,6 +451,7 @@ export default function CreativeWorks({onBack,reduced}) {
       if(!await unlock(form.get('email'),form.get('password')))return say('Could not unlock.')
       const draft=await readBook('draft',table)
       if(!alive.current)return await lock()
+      editing.current=true
       setWorks(draft ?? published.current)
       setOwner(true);close()
     } catch {await lock();say('Could not open the exhibition draft.')}
@@ -434,10 +463,11 @@ export default function CreativeWorks({onBack,reduced}) {
       await writeBook('draft',works,table)
       if(action==='publish'){
         await writeBook('published',works,table)
-        published.current=works
+        published.current=lastPublished=works
         say(local?'Published on this browser':'Published')
       } else {
         await lock()
+        editing.current=false
         setOwner(false);setWorks(published.current);close();say('')
         if(action==='leave')onBack()
       }
@@ -487,8 +517,7 @@ export default function CreativeWorks({onBack,reduced}) {
     else if(selectedId!==null||login)close()
     else leave()
   }}>
-    <Room/>
-    <SurfaceFinish/>
+    <Backdrop/>
     <div ref={wall} className="cw-wall" tabIndex={0} aria-label="Exhibition wall">
       <div className="cw-wall-track">
         {lights.map((style,i)=><i key={i} className="cw-patch" style={style}/>)}

@@ -360,6 +360,7 @@ button:focus-visible { outline: 3px solid #14474a; outline-offset: 3px; }
   animation: handle-reflection 8s ease-in-out infinite;
   pointer-events: none;
 }
+.desk[inert] .handle::after { animation-play-state: paused }
 @keyframes handle-reflection {
   0%, 74% { background-position: -140% 0; opacity: 0; }
   77% { opacity: .7; }
@@ -439,6 +440,7 @@ button:focus-visible { outline: 3px solid #14474a; outline-offset: 3px; }
 }
 .item { position: absolute; pointer-events: none; }
 .item .object {
+  touch-action: manipulation;
   position: absolute;
   inset: 0;
   width: 100%;

@@ -134,6 +134,8 @@
 
 /* Keep both rolls within reach above the book on portrait screens. */
 @media (max-aspect-ratio: 3/4) {
+  /* Outside the clipped portrait desk, even during the entrance rotation. */
+  .desk-art :is(.notes, .pen-pot, .tablet, .tape-strip) { display: none; }
   .desk-art :is(.blue-tape, .cream-tape) {
     left: calc(51.16dvh + 16vw);
     top: -1.2dvh;

@@ -82,7 +82,7 @@ export async function connect(auth, onState, fail, signal) {
   }
   return new Promise((resolve,reject) => {
     player.addListener('ready',({device_id}) => resolve({
-      ...Object.fromEntries(['pause','seek','setVolume','previousTrack','nextTrack'].map(key => [key,
+      ...Object.fromEntries(['pause','resume','seek','setVolume','previousTrack','nextTrack'].map(key => [key,
         value => player[key](value).catch(fail)])),
       clear() {
         if (!source) return

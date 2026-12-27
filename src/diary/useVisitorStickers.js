@@ -1,3 +1,4 @@
+import { playObject } from '../locker/sound'
 import { useEffect, useRef, useState } from 'react'
 import { drag, paperPoint } from './gestures'
 
@@ -36,6 +37,7 @@ export function useVisitorStickers(canvas, editing) {
     } else if (!sticker.key.startsWith('box:')) {
       next[sticker.key] = { ...sticker, page: null }
     }
+    playObject('sticker')
     setMoves(next)
     select(null)
   }

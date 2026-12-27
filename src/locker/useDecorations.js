@@ -1,4 +1,5 @@
-﻿import { useEffect, useRef, useState } from 'react'
+import { playObject } from './sound'
+import { useEffect, useRef, useState } from 'react'
 import { lockerLayout, lock, unlock } from '../diary/storage.js'
 import { defaultDecorations, frontDefaults, inBox } from './decorations.js'
 import { withInnerDoor } from './innerDecorations.js'
@@ -45,6 +46,7 @@ export default function useDecorations() {
       }
       published.current = loadLayout(await lockerLayout())
       setItems(published.current)
+      playObject('lock')
       setOwner(true)
       return true
     } catch {
@@ -72,6 +74,7 @@ export default function useDecorations() {
       justSaved.current = shouldWrite
       if (discard) setItems(published.current)
       setHistory([])
+      playObject('lock')
       setOwner(false)
       setError('')
       return true

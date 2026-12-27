@@ -1,4 +1,4 @@
-﻿import { useEffect, useRef } from 'react'
+﻿import { memo, useEffect, useRef } from 'react'
 import './desk.css'
 
 const assets = import.meta.glob('./desk-assets/*.png', { eager: true, import: 'default' })
@@ -23,13 +23,13 @@ const pieces = [
 
 function Pens() {
   return ['purple', 'teal', 'white', 'pink', 'gold'].map((color, i) => (
-    <img key={color} className="loose-pen" draggable={false} alt=""
+    <img key={color} className="loose-pen" loading="lazy" decoding="async" draggable={false} alt=""
       src={image('pen-' + color)}
       style={{ left: (12 + i * 15) + '%', rotate: (i - 2) * 9 + 'deg' }} />
   ))
 }
 
-export default function DeskArtwork({ canvas, editing, reduced }) {
+export default memo(function DeskArtwork({ canvas, editing, reduced }) {
   const motion = useRef(new WeakMap())
   useEffect(() => {
     if (reduced || navigator.maxTouchPoints || !matchMedia('(hover: hover) and (pointer: fine)').matches) return
@@ -131,9 +131,9 @@ export default function DeskArtwork({ canvas, editing, reduced }) {
       </div>
     ))}
   </div>
-}
+})
 
-export function DeskDetails() {
+export const DeskDetails = memo(function DeskDetails() {
   return <div className="desk-details" aria-hidden="true">
     {['lemon', 'lined', 'rose', 'torn'].map(kind => (
       <div className={'desk-loose ' + kind} key={kind}>
@@ -141,4 +141,4 @@ export function DeskDetails() {
       </div>
     ))}
   </div>
-}
+})

@@ -1,4 +1,5 @@
 ﻿import { useEffect, useEffectEvent, useRef } from 'react'
+import { effectsMuted } from '../locker/sound'
 import { spotifyItem } from './collection'
 
 let api
@@ -43,6 +44,10 @@ export default function Spotify({ source, controller, update, ready, failed, end
         let playing=false
         player.addListener('playback_update', ({data}) => {
           if(disposed)return
+          if(effectsMuted() && !data.isPaused) {
+            player.pause()
+            return
+          }
           const done=playing && data.isPaused && !data.isBuffering && data.duration>0 &&
             data.position>=data.duration-200
           if(!data.isBuffering)playing=!data.isPaused

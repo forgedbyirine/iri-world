@@ -3,6 +3,7 @@ import { motion } from 'framer-motion'
 import { sectionMotion } from '../locker/sectionMotion'
 import { configured, firstCollection, readCollection, spotifyItem } from './collection'
 import Spotify from './Spotify'
+import { effectsMuted, onMuteChange } from '../locker/sound'
 import MusicEditor from './MusicEditor'
 import { authorize, callback, clientId, connect, forgetSession } from './premium'
 import PlaylistShelf from './PlaylistShelf'
@@ -12,6 +13,7 @@ import { Icon, Sheet, Cover } from './IrifiUI'
 import './music.css'
 
 const stamp = seconds => Math.floor(seconds / 60) + ':' + String(Math.floor(seconds % 60)).padStart(2, '0')
+const muteMessage = 'Sound is muted. Use the locker speaker to unmute.'
 const stopped = { playing:false, elapsed:0, duration:0 }
 
 function Control({name,label,click,selected,solid=false}){
@@ -23,6 +25,7 @@ export default function MusicSection({ active, onBack, reduced }) {
   const back = useRef(null)
   const audio = useRef(null)
   const controller = useRef(null)
+  const interrupted = useRef(null)
   const [raw,setLists]=useState(firstCollection)
   const [shelf,setShelf]=useState(initialShelf)
   const [loading,setLoading]=useState(true)
@@ -60,7 +63,33 @@ export default function MusicSection({ active, onBack, reduced }) {
   const count = mix.songs.length
 
 
+  // Run directly in the speaker gesture so mobile playback can resume.
+  // Leave IRIFI's own volume and track position untouched.
+  const changeMute = useEffectEvent(muted => {
+    const native = audio.current
+    const player = spotify ? premium ?? controller.current : native
+    native.muted = muted
+    if (muted) {
+      autoplayEmbed.current = false
+      const running = player === native ? !native.paused && !native.ended : playing
+      interrupted.current = running ? player : null
+      if (running) player?.pause()
+    } else {
+      const resume = interrupted.current
+      interrupted.current = null
+      setNotice(old => old === muteMessage ? '' : old)
+      if (!resume || resume !== player) return
+      if (player === native) playFile()
+      else player.resume?.()
+    }
+  })
+  useEffect(() => {
+    audio.current.muted = effectsMuted()
+    return onMuteChange(changeMute)
+  }, [])
+
   function disconnect(message = '') {
+    interrupted.current = null
     session.current?.abort()
     forgetSession()
     setPremium(null)
@@ -70,7 +99,7 @@ export default function MusicSection({ active, onBack, reduced }) {
   }
 
   function spotifyEnded(){
-    if(!spotify || collection)return
+    if(effectsMuted() || !spotify || collection)return
     if(repeat===2 || (repeat===1 && count===1))choose(cd,index,lists,true)
     else if(index+1<count || repeat===1 || shuffle)step(1)
   }
@@ -84,8 +113,9 @@ export default function MusicSection({ active, onBack, reduced }) {
       if (!attempt.signal.aborted) disconnect('Premium unavailable. You can still play previews.')
     }
     const timer = setTimeout(fail,25000)
-    let syncTimer, previous
+    let syncTimer, previous, connected
     function receive(state) {
+      if (effectsMuted() && !state.paused) { connected?.pause(); return }
       const finished=previous && !previous.paused && state.paused &&
         previous.track_window.current_track.id===state.track_window.current_track.id &&
         previous.duration-previous.position<1800 && (state.position===0 || state.position>=state.duration)
@@ -97,6 +127,7 @@ export default function MusicSection({ active, onBack, reduced }) {
     connect(auth,receive,fail,attempt.signal).then(device => {
       clearTimeout(timer)
       if (attempt.signal.aborted) return
+      connected=device
       setPremium(device)
       setError(false)
       syncTimer = setInterval(() => device.refresh(),1000)
@@ -183,6 +214,7 @@ export default function MusicSection({ active, onBack, reduced }) {
   },[active,cd,index])
 
   function playFile() {
+    if (effectsMuted()) return
     const player = audio.current
     player.volume = volume
     setError(false)
@@ -190,6 +222,8 @@ export default function MusicSection({ active, onBack, reduced }) {
   }
 
   function choose(nextCd, nextIndex = 0, items = lists, autoplay = false) {
+    interrupted.current=null
+    if (autoplay && effectsMuted()) { setNotice(muteMessage); autoplay=false }
     const next = items[nextCd]?.songs[nextIndex]
     audio.current.pause()
     premium?.clear()
@@ -226,7 +260,7 @@ export default function MusicSection({ active, onBack, reduced }) {
   }, [file])
 
   useEffect(()=>{
-    if(ready && autoplayEmbed.current && controller.current){
+    if(ready && !effectsMuted() && autoplayEmbed.current && controller.current){
       autoplayEmbed.current=false
       controller.current.play()
     }
@@ -234,6 +268,10 @@ export default function MusicSection({ active, onBack, reduced }) {
   function reveal(){setDialog('embed')}
   function toggle() {
     if (!song) return
+    if (effectsMuted()) {
+      if (playing) interrupted.current=null
+      return setNotice(muteMessage)
+    }
     if (spotify) {
       if (premium) return premium.toggle('spotify:'+spotify[1]+':'+spotify[2])
       if (error) return choose(cd,index,lists,true)
@@ -245,6 +283,7 @@ export default function MusicSection({ active, onBack, reduced }) {
   }
   function step(direction) {
     if (premium && collection && count === 1) {
+      if (effectsMuted()) return setNotice(muteMessage)
       if (!now) return toggle()
       return direction > 0 ? premium.nextTrack() : premium.previousTrack()
     }
@@ -273,6 +312,7 @@ export default function MusicSection({ active, onBack, reduced }) {
     update(old => ({...old,elapsed:seconds}))
   }
   function finish(){
+    if (effectsMuted()) return
     if(repeat===2 || (count===1 && repeat===1)){
       audio.current.currentTime=0
       playFile()
@@ -282,6 +322,7 @@ export default function MusicSection({ active, onBack, reduced }) {
   function sync(e) {
     if (!file) return
     const player = e.currentTarget
+    if (effectsMuted() && !player.paused) player.pause()
     update({playing:!player.paused,elapsed:player.currentTime,duration:Number.isFinite(player.duration) ? player.duration : 0})
   }
 

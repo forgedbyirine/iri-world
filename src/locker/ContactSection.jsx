@@ -1,6 +1,6 @@
 ﻿import { motion } from 'framer-motion'
 import { useEffect, useRef, useState } from 'react'
-import { sectionMotion } from './sectionMotion'
+import { useSectionMotion } from './sectionMotion'
 import { HomeScreen, SnakeScreen } from './PhoneScreens'
 import PhoneFinish from './PhoneFinish'
 import ContactDesk from './ContactDesk'
@@ -9,6 +9,7 @@ import titleArt from './title-art.png'
 import './contact.css'
 
 export default function ContactSection({ reduced, onBack }) {
+  const entrance = useSectionMotion(reduced)
   const back = useRef(null)
   const world = useRef(null)
   const [peek, setPeek] = useState(false)
@@ -56,7 +57,7 @@ export default function ContactSection({ reduced, onBack }) {
   return <motion.section
     className="contact-scene"
     aria-label="Contact"
-    {...sectionMotion(reduced)}
+    {...entrance}
   >
     <button
       ref={back}

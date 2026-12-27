@@ -110,6 +110,7 @@
 .ir-pick {flex:1;min-width:0;gap:1.4vw;height:100%;text-align:left;padding-left:.9vw}
 .ir-pick>svg,.ir-bars {width:1em;height:1em}
 .ir-bars {display:flex;align-items:center;justify-content:space-between;flex:none}
+.irifi[inert] .ir-bars i {animation-play-state:paused}
 .ir-bars i {width:14%;height:95%;border-radius:4px;background:currentColor;animation:ir-pulse .56s ease-in-out infinite alternate}
 .ir-bars i:nth-child(2){animation-delay:-.4s}
 .ir-bars i:nth-child(3){animation-delay:-.23s}

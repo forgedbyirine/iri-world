@@ -137,7 +137,7 @@
   /* Leave the locker mounted, but skip painting it behind the opaque gallery. */
   .scrapbook:has(> .gallery) > :is(.floor, .desk) { visibility:hidden }
   .gallery { --board-size:126dvh; --board-size:126svh }
-  .g-scroll { will-change:scroll-position;touch-action:pan-x pinch-zoom }
+  .g-scroll { touch-action:pan-x pinch-zoom }
   .gallery .g-wall {
     width:calc(var(--board-size) + max(37dvh,180px));
     width:calc(var(--board-size) + max(37svh,180px));

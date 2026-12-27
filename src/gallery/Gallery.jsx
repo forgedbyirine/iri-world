@@ -1,23 +1,19 @@
-import { preload } from 'react-dom'
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { playObject } from '../locker/sound'
+import { cancelRefresh, lastBoard, publishBoard, refreshBoard, table } from './published'
+import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { configured, local, lock, readBook, unlock, writeBook } from '../diary/storage'
 import garden from '../locker/iri-photo-garden.jpg'
 import mirror from '../locker/iri-photo-selfie.jpg'
 import berry from '../locker/ref-sticker-strawberry.png'
 import bunny from '../locker/ref-sticker-bunny.png'
 import star from '../locker/ref-sticker-cat-star.png'
-import keepsakes from '../locker/keepsakes.png'
-import toys from '../locker/toys.png'
 import { clamp, release, rotate } from './motion'
-import teddy from './teddy.png'
-import trinkets from './trinkets.png'
 import Stationery from './Stationery'
 import NotePaper, { Inks, PaperPalette } from './NotePaper'
 import './gallery.css'
 import { RoomDetails, WallSwitch } from './RoomDetails'
 
 const images = { garden, mirror, berry, bunny, star }
-const galleryImages = [...new Set([...Object.values(images), keepsakes, toys, teddy, trinkets])]
 const { stickers, names } = Stationery
 const palette = ['#b82426','#e6ab20','#258567','#285988','#ce7181','#eee3c6']
 const noteFonts = {
@@ -33,7 +29,6 @@ const initial = [
   {id:3,type:'note',x:442,y:509,w:237,h:116,a:-5,pins:[tack(.49,palette[3])],text:'little moments\nworth keeping ♡'},
   {id:4,type:'sticker',src:'berry',x:858,y:205,w:74,h:80,a:15,pins:[]},
 ]
-const table = 'gallery_boards'
 const read = slot => readBook(slot,table)
 const pct = n => n*100+'%'
 
@@ -48,22 +43,53 @@ async function photo(file) {
   ctx.fillRect(0,0,canvas.width,canvas.height)
   ctx.drawImage(bitmap,0,0,canvas.width,canvas.height)
   bitmap.close()
-  return {src:canvas.toDataURL('image/jpeg',.83), ratio:canvas.height/canvas.width}
+  const blob = await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.83))
+  const src = await new Promise((resolve,reject)=>{
+    const reader = new FileReader()
+    reader.onload = ()=>resolve(reader.result)
+    reader.onerror = ()=>reject(reader.error)
+    reader.readAsDataURL(blob)
+  })
+  return {src, ratio:canvas.height/canvas.width}
 }
 
+// Keep event closures current without rendering every sibling on each physics tick.
+const Piece=memo(function Piece({i,chosen,owner,handlers}) {
+  function events(k) {
+    const handle=name=>e=>{
+      const {controls,loosePin}=handlers.current
+      const actions=i.type==='pin'?loosePin(i,i.pins[k]):controls(i,k)
+      actions[name]?.(e)
+    }
+    return {
+      onPointerDown:handle('onPointerDown'), onPointerMove:handle('onPointerMove'),
+      onPointerUp:handle('onPointerUp'), onPointerCancel:handle('onPointerCancel'),
+      onLostPointerCapture:handle('onLostPointerCapture'), onClick:handle('onClick'),
+    }
+  }
+  return <div className={'g-piece '+i.type+(chosen?' chosen':'')}
+    style={{left:0,top:0,width:pct(i.w/1100),height:pct(i.h/660),
+      '--paper-angle':i.a+'deg',transform:'translate('+pct(i.x/i.w-.5)+','+pct(i.y/i.h-.5)+') rotate('+i.a+'deg)'}}>
+    {i.type!=='pin' && <button className={i.paper?'g-paper g-custom-note':'g-paper'} style={{color:i.ink,fontFamily:noteFonts[i.font],touchAction:owner || !i.pins.length?'none':'pan-x'}}
+      aria-label={i.type==='photo'?'Open photograph '+i.id:i.type} {...events()}>
+      {i.type==='note'?(i.paper?<NotePaper item={i}/>:i.text):<Stationery src={i.src} images={images}/>}
+    </button>}
+    {i.pins.map((p,k)=><button key={k} aria-label="Pull pushpin" className="g-pin"
+      style={{left:pct(p.u),top:pct(p.v),'--cap':p.color}} {...events(k)}/>)}
+  </div>
+})
+
 export default function Gallery({onBack,reduced}) {
-  galleryImages.forEach(src => preload(src, {
-    as:'image',
-    fetchPriority:src===garden || src===mirror ? 'high' : 'auto',
-  }))
-  const [items,set] = useState(initial)
+  const [items,set] = useState(()=>lastBoard() ?? [])
+  const [loading,loadingBoard] = useState(()=>!lastBoard())
+  const session = useRef(false)
   const [night,setNight] = useState(false)
-  const published = useRef(initial)
+  const published = useRef(lastBoard())
   const [owner,edit] = useState(false)
   const [secret,show] = useState(false)
   const [selected,select] = useState(null)
   const [view,inspect] = useState(null)
-  const [busy,wait] = useState(true)
+  const [busy,wait] = useState(false)
   const [status,say] = useState('')
   const [color,choose] = useState(palette[0])
   const board = useRef(null), drag = useRef(null), frames = useRef(new Map())
@@ -120,19 +146,21 @@ export default function Gallery({onBack,reduced}) {
   function reset() {
     frames.current.forEach(cancelAnimationFrame)
     frames.current.clear()
-    set(published.current)
+    set(published.current ?? initial)
     select(null)
   }
   useEffect(()=>{
     let live = true
     const draft = draftState.current
     function flush() {
-      if(draft.latest && draft.latest!==draft.saved) {
+      if(draft.latest && draft.latest!==draft.saved && draft.latest!==draft.saving) {
         const snapshot=draft.latest
-        writeBook('draft',snapshot,table).then(()=>{
+        draft.saving=snapshot
+        draft.task=writeBook('draft',snapshot,table).then(()=>{
           draft.saved=snapshot
           if(live && snapshot===draft.latest) say('')
         }).catch(()=>{ if(live) say('Draft not saved. Check your connection.') })
+          .finally(()=>{ if(draft.saving===snapshot) draft.saving=null })
       }
     }
     function onVisibility() { if(document.hidden) flush() }
@@ -140,19 +168,70 @@ export default function Gallery({onBack,reduced}) {
     draft.flush=flush
     const animations = frames.current
     document.title = 'Photo Gallery | IRI-WORLD'
-    read('published').then(data=>{
-      if (live && data) set(published.current=data)
-    }).catch(()=>{ if(live) say('Couldn’t load the board. Showing the original photos.') })
-      .finally(()=>{ if(live) wait(false) })
     return ()=>{
       live=false
       document.title='IRI-WORLD'
       animations.forEach(cancelAnimationFrame)
       document.removeEventListener('visibilitychange',onVisibility)
       flush()
-      lock()
+      if(session.current) lock()
     }
   },[])
+  useEffect(()=>{
+    if(owner || secret) return
+    let live=true, refreshing=false, rerun=false
+    const channel=typeof BroadcastChannel==='function' ? new BroadcastChannel('iri-gallery-published') : null
+    async function refresh(checkOnly=false) {
+      if(!live || document.hidden || session.current || refreshing) return
+      refreshing=true
+      try {
+        const data=await refreshBoard(checkOnly===true) ?? initial
+        if(!live || session.current) return
+        if(data!==published.current) {
+          const rect=board.current.getBoundingClientRect()
+          const previous=new Map(published.current?.map(i=>[i.id,i.src]))
+          const visible=data.filter(i=>i.type==='photo' && previous.get(i.id)!==i.src &&
+            rect.left+(i.x+i.w)*rect.width/1100>0 && rect.left+(i.x-i.w)*rect.width/1100<innerWidth)
+          await Promise.all(visible.map(i=>{
+            const img=new Image()
+            img.src=images[i.src]??i.src
+            return img.decode().catch(()=>{})
+          }))
+          if(!live || session.current || rerun || drag.current) return
+          published.current=data
+          reset()
+        }
+        say('')
+      } catch {
+        if(live) {
+          if(!published.current) set(initial)
+          say('Could not refresh the board. Showing the last available photos.')
+        }
+      } finally {
+        refreshing=false
+        if(live) loadingBoard(false)
+        if(rerun) { rerun=false; refresh() }
+      }
+    }
+    if(channel) channel.onmessage=()=>{
+      if(refreshing) rerun=true
+      else refresh()
+    }
+    queueMicrotask(refresh)
+    window.addEventListener('online',refresh)
+    window.addEventListener('focus',refresh)
+    document.addEventListener('visibilitychange',refresh)
+    const timer=setInterval(()=>{ if(configured) refresh(true) },30000)
+    return ()=>{
+      live=false
+      clearInterval(timer)
+      channel?.close()
+      window.removeEventListener('online',refresh)
+      window.removeEventListener('focus',refresh)
+      document.removeEventListener('visibilitychange',refresh)
+      if(refreshing) cancelRefresh()
+    }
+  },[owner,secret])
   useLayoutEffect(()=>{
     if(!view) return
     const preview=dialog.current
@@ -205,8 +284,10 @@ export default function Gallery({onBack,reduced}) {
     wait(true)
     try {
       if (!await unlock(form.get('email'),form.get('password'))) return say('Try again ♡')
-      const draft = await read('draft')
-      const latest = await read('published')
+      if(!board.current) return lock()
+      session.current=true
+      const [draft,latest] = await Promise.all([read('draft'),refreshBoard()])
+      if(!board.current) return
       published.current = latest ?? initial
       reset()
       const restored=draft ?? published.current
@@ -215,23 +296,25 @@ export default function Gallery({onBack,reduced}) {
       edit(true)
       show(false)
       say('')
-    } catch { await lock(); say('Couldn’t open the board. Check the connection and gallery setup.') }
+    } catch { session.current=false; await lock(); say('Couldn’t open the board. Check the connection and gallery setup.') }
     finally { wait(false) }
   }
   async function finish(action) {
     show(false)
     wait(true)
     try {
-      if(items!==draftState.current.saved) {
-        await writeBook('draft',items,table)
-        draftState.current.saved=items
-      }
+      const draft=draftState.current
+      draft.latest=items
+      draft.flush()
+      await draft.task
+      if(items!==draft.saved) throw Error('Draft not saved')
       if(action==='publish') {
-        await writeBook('published',items,table)
-        published.current=items
+        published.current=await publishBoard(items)
         say(local?'Published on this browser only':'Published ♡')
       } else {
         await lock()
+        session.current=false
+        draftState.current.latest=null
         reset()
         edit(false)
         say('')
@@ -264,6 +347,7 @@ export default function Gallery({onBack,reduced}) {
     finally { wait(false) }
   }
   function pull(item,index) {
+    playObject('pinOut')
     stop(item.id)
     const pins = item.pins.filter((_,k)=>k!==index)
     patch(item.id,{pins})
@@ -324,6 +408,8 @@ export default function Gallery({onBack,reduced}) {
     const {item:i,index,moved}=d
     if(cancel) return
     if(index!==undefined) {
+      // Touch browsers can retarget the click to the photo after its pin disappears.
+      dropped.current=i.id
       if(!owner || !moved) pull(i,index)
     } else if(i.type==='sticker') {
       if(moved && e.clientY>board.current.getBoundingClientRect().bottom) {
@@ -333,6 +419,7 @@ export default function Gallery({onBack,reduced}) {
     } else if(!owner) {
       if(moved) {
         dropped.current=i.id
+        playObject('pinIn')
         patch(i.id,{pins:[tack()],a:clamp(i.a,-12,12)})
       }
     }
@@ -343,6 +430,7 @@ export default function Gallery({onBack,reduced}) {
   function place(supply,point) {
     const {x,y}=point
     if(x<0 || x>1100 || y<0 || y>660) return
+    playObject(supply.src ? 'sticker' : 'pinIn')
     if(supply.src) {
       add({...point,type:'sticker',src:supply.src,w:81,h:81,pins:[],a:supply.angle})
       return
@@ -429,6 +517,7 @@ export default function Gallery({onBack,reduced}) {
           const paper=e.currentTarget
           const rect=paper.getBoundingClientRect()
           const img=paper.querySelector('img')
+          playObject('paper')
           inspect({...i,style:{
             '--ratio':img.naturalWidth/img.naturalHeight || 1,
             '--from-x':rect.left+rect.width/2-innerWidth/2+'px',
@@ -441,6 +530,9 @@ export default function Gallery({onBack,reduced}) {
     }
   }
 
+  const handlers=useRef(null)
+  useLayoutEffect(()=>{ handlers.current={controls,loosePin} })
+
   return <section className={night?'gallery g-night':'gallery'} aria-label="Photo Gallery" onPointerDownCapture={e=>{
     if(!e.target.closest('.g-secret,.g-menu,form.g-tools,.g-papers')) show(false)
     if(owner && !e.target.closest('.g-piece,.g-tools,.g-ledge')) select(null)
@@ -449,21 +541,13 @@ export default function Gallery({onBack,reduced}) {
     if(view || secret || current) { e.stopPropagation(); show(false); select(null) }
     else if(owner) { e.stopPropagation(); if(!busy) finish('leave') }
   }}>
-    <button className="diary-back g-back" aria-label="Return to the locker" disabled={owner && busy} onClick={()=>owner?finish('leave'):onBack()}><span aria-hidden="true">↶</span> locker</button>
+    <button className="diary-back g-back" aria-label="Return to the locker" disabled={busy && (owner || secret)} onClick={()=>owner?finish('leave'):onBack()}><span aria-hidden="true">↶</span> locker</button>
     <div className="g-scroll">
       <div className="g-wall">
         <WallSwitch night={night} toggle={setNight}/>
         <div className="g-board" ref={board}>
-          {items.map(i=><div key={i.id} className={'g-piece '+i.type+(owner && selected===i.id?' chosen':'')}
-            style={{left:pct(i.x/1100),top:pct(i.y/660),width:pct(i.w/1100),height:pct(i.h/660),
-              '--paper-angle':i.a+'deg',transform:'translate(-50%,-50%) rotate('+i.a+'deg)'}}>
-            {i.type!=='pin' && <button className={i.paper?'g-paper g-custom-note':'g-paper'} style={{color:i.ink,fontFamily:noteFonts[i.font],touchAction:owner || !i.pins.length?'none':'pan-x'}}
-              aria-label={i.type==='photo'?'Open photograph '+i.id:i.type} {...controls(i)}>
-              {i.type==='note'?(i.paper?<NotePaper item={i}/>:i.text):<Stationery src={i.src} images={images}/>}
-            </button>}
-            {i.pins.map((p,k)=><button key={k} aria-label="Pull pushpin" className="g-pin"
-              style={{left:pct(p.u),top:pct(p.v),'--cap':p.color}} {...(i.type==='pin'?loosePin(i,p):controls(i,k))}/>)}
-          </div>)}
+          {items.map(i=><Piece key={i.id} i={i} chosen={owner && selected===i.id}
+            owner={owner} handlers={handlers}/>)}
           <RoomDetails/>
           <div className="g-ledge">
             {stickers.map((src,k)=>{
@@ -481,7 +565,7 @@ export default function Gallery({onBack,reduced}) {
       </div>
     </div>
     <button className="g-secret" aria-label={owner?'Editor menu':'A little secret...'} aria-expanded={Boolean(secret)}
-      disabled={busy} onClick={()=>{select(null);show(!secret);if(!owner) say('')}}>
+      disabled={busy || loading} onClick={()=>{select(null);show(!secret);if(!owner) say('')}}>
       <span aria-hidden="true"/>
     </button>
     {owner && <>
@@ -495,6 +579,7 @@ export default function Gallery({onBack,reduced}) {
         <button onClick={()=>finish('lock')}>Lock editor ♡</button>
       </nav>}
     </>}
+    {loading && <span className="g-hint" role="status">Loading photos...</span>}
     {status && (owner || !secret) && <span className="g-hint" role="status">{status}</span>}
     {!owner && secret && <form className="g-tools" onSubmit={login}>
       {configured && <input name="email" type="email" placeholder="Email" aria-label="Email" autoComplete="username" required/>}
@@ -507,7 +592,7 @@ export default function Gallery({onBack,reduced}) {
     {view && <dialog ref={dialog} className="g-view" aria-label="Photograph and memory" style={view.style}
       onClose={()=>inspect(null)} onClick={e=>{if(e.target===e.currentTarget) dialog.current.close()}}>
       <figure>
-        <img src={images[view.src]??view.src} alt="Enlarged photograph"/>
+        <img decoding="async" src={images[view.src]??view.src} alt="Enlarged photograph"/>
         {view.text && <figcaption>{view.text}</figcaption>}
       </figure>
       <button aria-label="Close photograph" onClick={()=>dialog.current.close()}>×</button>

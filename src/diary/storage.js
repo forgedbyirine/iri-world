@@ -68,7 +68,16 @@ export async function posterFeedback(payload) {
 
 function database() {
   connection ??= import('@supabase/supabase-js').then(({ createClient }) =>
-    createClient(url, key, { auth: { persistSession: false, detectSessionInUrl: false } }))
+    createClient(url, key, {
+      global: {
+        fetch(input, init) {
+          const path = new URL(input.url ?? input, location.href).pathname
+          return fetch(input, path.endsWith('/rest/v1/gallery_boards') && init?.method === 'GET'
+            ? { ...init, cache: 'no-store' } : init)
+        },
+      },
+      auth: { persistSession: false, detectSessionInUrl: false },
+    }))
   return connection
 }
 
@@ -89,11 +98,21 @@ function offline(slot, value) {
   })
 }
 
-export async function readBook(slot, table = 'diary_books') {
+export async function readGalleryVersion(signal) {
+  const client = await database()
+  const { data, error } = await client.from('gallery_boards')
+    .select('version:content->0->>boardVersion').eq('slot', 'published').abortSignal(signal).maybeSingle()
+  if (error) throw error
+  return data?.version
+}
+
+export async function readBook(slot, table = 'diary_books', signal) {
   if (local) return offline(table === 'diary_books' ? slot : table + ':' + slot)
   if (!configured) return null
   const client = await database()
-  const { data, error } = await client.from(table).select('content').eq('slot', slot).maybeSingle()
+  const query = client.from(table).select('content').eq('slot', slot)
+  if (signal) query.abortSignal(signal)
+  const { data, error } = await query.maybeSingle()
   if (error) throw error
   return data?.content
 }

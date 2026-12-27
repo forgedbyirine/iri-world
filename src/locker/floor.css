@@ -72,6 +72,8 @@
   pointer-events: none;
   z-index: auto;
 }
+/* Keep the pose and box geometry while another room covers the locker. */
+.play[inert], .desk[inert] .locker-box-layer { visibility: hidden; }
 .play button {
   position: absolute;
   bottom: 20%;
@@ -81,7 +83,32 @@
   user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
-.cat { width: min(27.5dvh, 37vw); aspect-ratio: 180/144; touch-action: none; }
+.play { --cat-size: min(27.5dvh, 37vw); }
+.cat { width: var(--cat-size); aspect-ratio: 180/144; touch-action: none; }
+.play .food-bowl {
+  left: max(12.5%, var(--cat-size) * .34);
+  transform: translate(-50%, 5%);
+  width: calc(var(--cat-size) * .51);
+  height: max(44px, var(--cat-size) * .22);
+  z-index: 3;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+.play .food-bowl::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url('./kibble.webp') center bottom / 100% auto no-repeat;
+  filter: brightness(.92) drop-shadow(1px 2px 1px #29180677);
+}
+.play .food-bowl::before {
+  left: 0;
+  width: 100%;
+  bottom: calc(var(--cat-size) * -.018);
+  height: calc(var(--cat-size) * .067);
+  background: radial-gradient(ellipse, #27170699 24%, transparent 71%);
+  filter: none;
+}
 .cat > svg { width: 100%; display: block; overflow: visible; filter: brightness(.94); }
 .cat .limb:nth-of-type(3), .cat .limb:nth-of-type(6) { filter: brightness(.88); }
 .belongings {
@@ -316,7 +343,7 @@
     --top: max(1.5dvh, 46dvh - var(--unit)*660/558);
   }
   .board { left: 76%; transform: rotate(-8deg); width: 24%; }
-  .cat { width: min(21dvh,37vw); }
+  .play { --cat-size: min(21dvh,37vw); }
   /* Let the box overlap the vent without the cat's transparent hit area blocking it. */
   .locker-edge-tab ~ .play { z-index: auto; }
   .locker-edge-tab ~ .play .cat:not([data-inside="true"]) { z-index: 1; }

@@ -39,7 +39,7 @@ const art = {
   </>
 }
 function StationeryView({src,images}) {
-  if(!art[src]) return <img draggable="false" decoding="async" src={images[src]??src} alt=""/>
+  if(!art[src]) return <img draggable="false" decoding="async" loading={src.startsWith('data:image/')?'lazy':'eager'} src={images[src]??src} alt=""/>
   return <svg viewBox="-4 -4 108 108" aria-hidden="true" fill="none" stroke={ink}
     strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round">
     <g stroke={parchment} style={{filter:'brightness(0) invert(95%) sepia(20%)'}}>

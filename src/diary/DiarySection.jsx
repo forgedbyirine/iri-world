@@ -1,7 +1,7 @@
 import { flushSync } from 'react-dom'
 import { motion } from 'framer-motion'
-import { sectionMotion } from '../locker/sectionMotion'
-import { playPageTurn } from '../locker/sound.js'
+import { useSectionMotion } from '../locker/sectionMotion'
+import { playPageTurn, playObject } from '../locker/sound.js'
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
 import { Intro, Facts, Writing } from './DiaryPaper'
 import { stickers, PaperContext } from './supplies'
@@ -9,6 +9,7 @@ import { newId, initialBook, history, revise, changePages, snapshot } from './bo
 import { local, configured, readBook, writeBook, lock, unlock } from './storage'
 import { drag, paperPoint, imageData } from './gestures'
 import Ink from './Ink'
+import usePaperFit from './usePaperFit'
 import HandwritingControls from './HandwritingControls'
 import DeskArtwork, { DeskDetails } from './DeskDetails'
 import { useVisitorStickers } from './useVisitorStickers'
@@ -44,7 +45,7 @@ function StickerBox({ editing, take, library, upload, visitor }) {
     <aside className="sticker-box" aria-label="Favourite stickers">
       <div className={'sticker-box-inner' + (extras && editing ? ' extra-stickers' : '')} aria-hidden={!editing}>
         {images.map((id, index) => <img key={index} className={'box-sticker box-sticker--' + (stickers[id] ? id : 'custom')}
-          src={stickers[id] || id} alt={stickers[id] ? id : 'Custom sticker'} draggable={false}
+          decoding="async" fetchPriority="low" src={stickers[id] || id} alt={stickers[id] ? id : 'Custom sticker'} draggable={false}
           role={editing ? 'button' : undefined} tabIndex={editing ? 0 : undefined}
           onKeyDown={editing ? e => { if (e.key === 'Enter') take(null, id) } : undefined}
           onPointerDown={editing ? e => take(e, id) : undefined}
@@ -118,10 +119,11 @@ function Turn({ direction, go, reduced }) {
     onClick={e => { if (!e.detail) go(direction) }}
     onPointerDown={e => {
       const page = e.currentTarget.parentElement
+      const width = page.clientWidth
       let angle = 0
       drag(e, ({ dx }) => {
         if (reduced) return
-        angle = clamp(-direction * dx / page.clientWidth * 85, 0, 76)
+        angle = clamp(-direction * dx / width * 85, 0, 76)
         Object.assign(page.style, fold(direction, angle))
       }, ({ dx, dy }, cancelled) => {
         Object.assign(page.style, { transform: '', transformOrigin: '', filter: '' })
@@ -132,13 +134,12 @@ function Turn({ direction, go, reduced }) {
 }
 
 // Keep the outgoing paper, including hand-drawn ink, visible while React swaps spreads.
-function paperCopy(page, host) {
+function paperCopy(page, bounds) {
   const copy = page.cloneNode(true)
   copy.inert = true
   copy.removeAttribute('data-index')
   copy.removeAttribute('data-page-id')
   const rect = page.getBoundingClientRect()
-  const bounds = host.getBoundingClientRect()
   Object.assign(copy.style, {
     position: 'absolute', left: rect.left - bounds.left + 'px', top: rect.top - bounds.top + 'px',
     width: rect.width + 'px', height: rect.height + 'px', pointerEvents: 'none', zIndex: 4,
@@ -153,31 +154,6 @@ function paperCopy(page, host) {
 function Sheet({ page, index, editing, selection, choose, patch, place, tool, visitor, children }) {
   const root = useRef(null)
   const { items, strokes, template } = page
-  useLayoutEffect(() => {
-    const blocks = root.current.querySelectorAll('.diary-greeting, .diary-left-copy, .fact-list')
-    const fit = () => blocks.forEach(target => {
-      const lines = Array.from(target.children).filter(child => !child.hasAttribute('aria-hidden'))
-      const gaps = parseFloat(getComputedStyle(target).rowGap) * (lines.length - 1)
-      let low = 0
-      let high = target.clientWidth / 8
-      for (let step = 0; step < 9; step++) {
-        const size = (low + high) / 2
-        target.style.fontSize = size + 'px'
-        const height = lines.reduce((sum, line) => sum + line.offsetHeight, gaps)
-        if (height > target.clientHeight - 2) high = size
-        else low = size
-      }
-      target.style.fontSize = low + 'px'
-    })
-    const observer = new ResizeObserver(fit)
-    observer.observe(root.current)
-    fit()
-    document.fonts.addEventListener('loadingdone', fit)
-    return () => {
-      document.fonts.removeEventListener('loadingdone', fit)
-      observer.disconnect()
-    }
-  }, [items])
 
   function update(id, changes) { patch(index, id, changes) }
   function layer(id, type = 'decoration') {
@@ -219,7 +195,7 @@ function Sheet({ page, index, editing, selection, choose, patch, place, tool, vi
         if (item.kind === 'text' || item.kind === 'paper') return <Writing key={id} as="div" name={id}
           className={'placed written ' + item.kind}>Write here…</Writing>
         return <figure key={id} {...layer(id, item.kind)} className={'placed ' + item.kind + ' ' + (item.frame || '')}>
-          <img src={stickers[item.src] || item.src} alt={item.kind} draggable={false} />
+          <img decoding="async" src={stickers[item.src] || item.src} alt={item.kind} draggable={false} />
         </figure>
       })}
     </PaperContext.Provider>
@@ -228,7 +204,7 @@ function Sheet({ page, index, editing, selection, choose, patch, place, tool, vi
         src={item.src} alt={item.alt} draggable={false}
         style={{ left: item.x + '%', top: item.y + '%', width: item.width + '%', rotate: item.angle + 'deg' }} />
     )}
-    <Ink strokes={strokes} ink={editing && tool?.ink} commit={stroke => patch(index, null, { strokes: [...strokes, stroke] })} />
+    {(strokes.length > 0 || (editing && tool?.ink)) && <Ink strokes={strokes} ink={editing && tool?.ink} commit={stroke => patch(index, null, { strokes: [...strokes, stroke] })} />}
     {children}
   </article>
 }
@@ -268,14 +244,18 @@ function JournalIcon({ name }) {
   </svg>
 }
 
+let lastPublished = initialBook
+
 export default function DiarySection({ onBack, reduced }) {
+  const entrance = useSectionMotion(reduced)
   const canvas = useRef(null)
   const back = useRef(null)
   const [mobileLayout] = useState(() => window.matchMedia('(max-aspect-ratio: 1/1), (max-width: 760px)'))
   const [rightVisible, setRightVisible] = useState(false)
+  const alignedRight = useRef(false)
   const file = useRef(null)
   const uploadTarget = useRef(null)
-  const [published, setPublished] = useState(initialBook)
+  const [published, setPublished] = useState(lastPublished)
   const [state, setState] = useState(null)
   const current = useRef(null)
   const [opened, setOpened] = useState(false)
@@ -294,8 +274,10 @@ export default function DiarySection({ onBack, reduced }) {
   const book = state?.book || published
   const last = Math.floor((book.pages.length - 1) / 2) * 2
   const start = Math.min(spread, last)
+  usePaperFit(canvas, book.pages[start], book.pages[start + 1], editing)
   const timer = useRef()
   const live = useRef(false)
+  const turn = useRef(null)
   const saving = useRef(0)
   const lastEdit = useRef(null)
   const hold = useRef(null)
@@ -309,21 +291,26 @@ export default function DiarySection({ onBack, reduced }) {
   useEffect(() => {
     live.current = true
     let cancelled = false
-    back.current.focus({ preventScroll: true })
+    const focusFrame = requestAnimationFrame(() => {
+      if (document.activeElement === document.body) back.current?.focus({ preventScroll: true })
+    })
     document.title = 'Personal Journal | IRI-WORLD'
+    const controller = new AbortController()
     let refreshing = false
     function refresh() {
-      if (current.current || refreshing) return
+      if (cancelled || document.hidden || current.current || refreshing) return
       refreshing = true
-      readBook('published').then(value => {
-        if (cancelled || current.current) return
-        if (value) setPublished(value)
+      const before = lastPublished
+      readBook('published', 'diary_books', controller.signal).then(value => {
+        if (cancelled || current.current || before !== lastPublished) return
+        if (Array.isArray(value?.pages) && value.pages.length) setPublished(lastPublished = value)
         setStatus('')
       }).catch(() => {
         if (!cancelled && !current.current) setStatus('Could not load the published diary')
       }).finally(() => { refreshing = false })
     }
-    refresh()
+    queueMicrotask(refresh)
+    document.addEventListener('visibilitychange', refresh)
     window.addEventListener('focus', refresh)
     function flush() {
       if (timer.current && current.current) {
@@ -335,7 +322,11 @@ export default function DiarySection({ onBack, reduced }) {
     window.addEventListener('pagehide', flush)
     return () => {
       cancelled = true
+      cancelAnimationFrame(focusFrame)
+      controller.abort()
       live.current = false
+      turn.current?.cancel()
+      document.removeEventListener('visibilitychange', refresh)
       window.removeEventListener('focus', refresh)
       window.removeEventListener('pagehide', flush)
       flush()
@@ -415,6 +406,7 @@ export default function DiarySection({ onBack, reduced }) {
       if (!live.current) return await lock()
       lastEdit.current = null
       visitor.reset()
+      playObject('lock')
       current.current = history(draft)
       setState(current.current)
       setStatus(local ? 'Local' : 'Private')
@@ -440,9 +432,10 @@ export default function DiarySection({ onBack, reduced }) {
       if (publish) {
         const copy = snapshot(draft)
         await writeBook('published', copy)
-        setPublished(copy)
+        setPublished(lastPublished = copy)
         setStatus(local ? 'Published on this browser' : 'Published ♡')
       } else {
+        playObject('lock')
         current.current = null
         setActionsOpen(false)
         setState(null)
@@ -474,7 +467,10 @@ export default function DiarySection({ onBack, reduced }) {
         world.scrollTo({ left, behavior: reduced ? 'instant' : 'smooth' })
       }
     }
-    align()
+    // A new scroll container already starts on the left. Reading scrollLeft
+    // here would otherwise synchronously lay out the entire desk on entry.
+    if (rightVisible !== alignedRight.current) align()
+    alignedRight.current = rightVisible
     mobileLayout.addEventListener('change', align)
     return () => mobileLayout.removeEventListener('change', align)
   }, [mobileLayout, rightVisible, reduced])
@@ -539,8 +535,9 @@ export default function DiarySection({ onBack, reduced }) {
     const host = root.querySelector('.diary-pages')
     const pages = root.querySelectorAll('.diary-page')
     const side = Number(direction > 0)
-    const outgoing = !reduced && paperCopy(pages[side], host)
-    const resting = !reduced && paperCopy(pages[1 - side], host)
+    const bounds = !reduced && host.getBoundingClientRect()
+    const outgoing = !reduced && paperCopy(pages[side], bounds)
+    const resting = !reduced && paperCopy(pages[1 - side], bounds)
     root.setAttribute('data-turning', '')
     flushSync(advance)
     if (reduced) {
@@ -556,7 +553,9 @@ export default function DiarySection({ onBack, reduced }) {
     const incoming = root.querySelector(direction > 0 ? '.diary-page--left' : '.diary-page--right')
     const end = incoming.animate([{ ...fold(-direction, 90), zIndex: 3 }, { ...fold(-direction, 0), zIndex: 3 }],
       { delay: duration, duration: 340, easing: 'cubic-bezier(.18,.65,.35,1)', fill: 'backwards' })
+    turn.current = end
     function cleanup() {
+      turn.current = null
       outgoing.remove()
       resting.remove()
       root.removeAttribute('data-turning')
@@ -574,6 +573,7 @@ export default function DiarySection({ onBack, reduced }) {
   }
   function place(index, point, supply) {
     if (!current.current || !current.current.book.pages[index]) return
+    if (supply.kind === 'sticker') playObject('sticker')
     const id = newId()
     const kind = supply.kind
     const width = { sticker: 23, photo: 36, paper: 44, text: 42 }[kind]
@@ -635,7 +635,7 @@ export default function DiarySection({ onBack, reduced }) {
   const pageCount = book.pages.length
   return (
     <motion.section className={'diary-scene' + (editing ? ' editing' : '')} aria-label="Iri's open diary"
-      {...sectionMotion(reduced)}
+      {...entrance}
       onPointerDownCapture={e => {
         if (actionsOpen && !e.target.closest('.journal-toggle, .journal-actions')) setActionsOpen(false)
       }}
@@ -665,15 +665,15 @@ export default function DiarySection({ onBack, reduced }) {
           <PencilCase editing={editing} ink={tool?.ink} draw={ink => selectSupply({ ink })} />
           <div className="diary-book" role="group" aria-label="Open light-blue denim diary">
             <div className="diary-pages"
-              onContextMenu={e => {
+              onContextMenu={editing ? e => {
                 const page = e.target.closest('[data-index]')
                 if (!editing || tool || !page || e.target.closest('button,input,[contenteditable=plaintext-only]')) return
                 e.preventDefault()
                 stopHold()
                 choose({ index: Number(page.dataset.index) })
                 setMenu(true)
-              }}
-              onPointerDown={e => {
+              } : undefined}
+              onPointerDown={editing ? e => {
                 stopHold()
                 const page = e.target.closest('[data-index]')
                 if (!editing || tool || !page || e.pointerType === 'mouse' || e.target.closest('button,input,[data-piece]')) return
@@ -682,11 +682,11 @@ export default function DiarySection({ onBack, reduced }) {
                   choose({ index: Number(page.dataset.index) })
                   setMenu(true)
                 }, 550)
-              }}
-              onPointerMove={e => {
+              } : undefined}
+              onPointerMove={editing ? e => {
                 const p = holdPoint.current
                 if (p && Math.hypot(e.clientX - p.x, e.clientY - p.y) > 9) stopHold()
-              }} onPointerUp={stopHold} onPointerCancel={stopHold}>
+              } : undefined} onPointerUp={editing ? stopHold : undefined} onPointerCancel={editing ? stopHold : undefined}>
               {[start, start + 1].map(index => {
                 const page = book.pages[index]
                 const corners = editing && !tool && <>

@@ -64,7 +64,7 @@ export function Intro() {
     <div className="diary-top-story">
       <div className="diary-photo-mount">
         <figure {...layer("photo", "photo")} className={"diary-photo " + (items.photo?.frame || "")}>
-          <img src={items.photo?.src || diaryPhoto} draggable={false} alt="Iri taking a mirror selfie" />
+          <img decoding="async" fetchPriority="high" src={items.photo?.src || diaryPhoto} draggable={false} alt="Iri taking a mirror selfie" />
           <span {...layer("tape")} className="photo-tape" aria-hidden="true" />
           <Writing name="caption" as="figcaption">A little me ♡</Writing>
         </figure>
@@ -99,7 +99,7 @@ export function Intro() {
         <path d="M8 1v14M1 8h14M3 3l10 10M3 13 13 3" />
       </svg>
     </span>
-    <img {...layer("sleepy-cat", "sticker")} className="diary-sticker diary-sticker--sleepy-cat" src={stickers.sleepy} alt="Sleeping cat in a cardboard box sticker" draggable={false} />
+    <img decoding="async" {...layer("sleepy-cat", "sticker")} className="diary-sticker diary-sticker--sleepy-cat" src={stickers.sleepy} alt="Sleeping cat in a cardboard box sticker" draggable={false} />
     <div {...layer("denim-star")} className="denim-star" aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M50 7 62 35 91 38 69 58 76 88 49 72 24 89 31 59 9 39 38 34Z" /></svg><span>♥</span></div>
   </>
 }
@@ -136,9 +136,9 @@ export function Facts() {
         <Writing name="note" as="span" className="paper-note">little things matter</Writing>
       </div>
     </div>
-    <img {...layer("locked-in", "sticker")} className="diary-sticker diary-sticker--locked-in" src={stickers.headphones} alt="Girl with headphones and a laptop sticker" draggable={false} />
-    <img {...layer("plant-cat", "sticker")} className="diary-sticker diary-sticker--plant-cat" src={stickers.plants} alt="Cat surrounded by plants sticker" draggable={false} />
-    <img {...layer("break-girl", "sticker")} className="diary-sticker diary-sticker--break-girl" src={stickers.break} alt="Girl relaxing with a break sticker" draggable={false} />
+    <img decoding="async" {...layer("locked-in", "sticker")} className="diary-sticker diary-sticker--locked-in" src={stickers.headphones} alt="Girl with headphones and a laptop sticker" draggable={false} />
+    <img decoding="async" {...layer("plant-cat", "sticker")} className="diary-sticker diary-sticker--plant-cat" src={stickers.plants} alt="Cat surrounded by plants sticker" draggable={false} />
+    <img decoding="async" {...layer("break-girl", "sticker")} className="diary-sticker diary-sticker--break-girl" src={stickers.break} alt="Girl relaxing with a break sticker" draggable={false} />
       <span {...layer('spark')} className="diary-page-star" aria-hidden="true">✧</span>
   </>
 }

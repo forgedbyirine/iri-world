@@ -111,8 +111,20 @@ const PhoneStatus = memo(function PhoneStatus() {
   const [now, setNow] = useState(() => new Date())
 
   useEffect(() => {
-    const timer = setInterval(() => setNow(new Date()), 10000)
-    return () => clearInterval(timer)
+    let timer
+    function sync() {
+      clearTimeout(timer)
+      if (document.hidden) return
+      const date = new Date()
+      setNow(old => Math.floor(old.getTime() / 60000) === Math.floor(date.getTime() / 60000) ? old : date)
+      timer = setTimeout(sync, 60000 - date.getTime() % 60000)
+    }
+    sync()
+    document.addEventListener('visibilitychange', sync)
+    return () => {
+      clearTimeout(timer)
+      document.removeEventListener('visibilitychange', sync)
+    }
   }, [])
 
   return <div

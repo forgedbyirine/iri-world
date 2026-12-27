@@ -1,21 +1,14 @@
 ﻿import { useLayoutEffect, useRef } from 'react'
 import buds from './contact-buds.png'
 
-// Three lengths of cord meet at the same Y joint. Resample the drawing into
-// short links so a tug can travel through the slack without scaling the plugs.
-const curves = [
-  'M205 411 C333 664 499 184 811 438 S604 1052 286 797 C128 670 396 539 660 686',
-  'M227 746 C379 982 898 861 812 639 C746 485 606 673 817 778 C1031 883 1032 399 728 478 C451 549 515 763 660 686',
-  'M466 1324 C566 1185 824 1230 784 1058 S416 886 490 451 C562 28 1097 240 823 555 Q753 638 660 686',
-]
+import { curves, prepareCord } from './cord'
 
-function makeCord(paths) {
+function makeCord() {
   const joint = {x:660,y:686}
   const links = []
-  const strands = paths.map(path=>{
-    const length = path.getTotalLength()
-    const count = Math.ceil(length/24)
-    const nodes = Array.from({length:count},(_,i)=>path.getPointAtLength(length*i/count))
+  const strands = prepareCord().map(({length,points})=>{
+    const count=points.length
+    const nodes=points.map(({x,y})=>({x,y}))
     nodes.push(joint)
     for(let i=1;i<nodes.length;i++){
       const a=nodes[i-1], b=nodes[i]
@@ -62,7 +55,7 @@ export default function Earphones() {
     const svg=root.current
     const paths=[...svg.querySelectorAll('.wire-curve')]
     const plugs=svg.querySelectorAll('.wire-plug')
-    const {links,strands,nodes}=makeCord(paths)
+    const {links,strands,nodes}=makeCord()
     let grab, frame
     function paint(){
       strands.forEach((strand,i)=>{
